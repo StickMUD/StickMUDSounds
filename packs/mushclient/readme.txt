@@ -16,7 +16,8 @@ How to install
 3. In MUSHclient, open the File menu and choose Open World, or press
    Control+O. Open the file StickMUD.mcl in the StickMUD folder. It connects
    to the game.
-4. Log in to the game, or make a new character.
+4. Log in to the game, or make a new character. If the game asks to enable
+   sound, choose yes.
 5. Type: media on
 6. Type: media play comm.tell
    You hear the sound of a tell.

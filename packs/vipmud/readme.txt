@@ -20,15 +20,19 @@ StickMUD.set, say no. Add this line to your file instead:
 
 How to install
 
-1. Start VIPMud once, then close it. This makes the folder "VIP Mud" in your
+1. Start VIPMud once and answer its questions, until you reach the Mud
+   Character List. Then close it. This makes the folder "VIP Mud" in your
    Documents folder.
 2. Unzip everything in this pack into that "VIP Mud" folder. Windows
    suggests a new folder named after the pack: change it to the "VIP Mud"
    folder. The pack adds to the folders "sounds" and "StickMUD" there.
-3. Start VIPMud and add a character. Type the Mud name as StickMUD, with the
-   same capital letters. The host name is stickmud.com and the port is 7680.
-   If you already have a character, check that its Mud name is StickMUD.
-4. Connect, and log in to the game or make a new character.
+3. Start VIPMud. In the Mud Character List, press Control+A to add a
+   character. Pass over the list called Select Mud. Type StickMUD as the Mud
+   Name, with the same capital letters, stickmud.com as the Host Name and
+   7680 as the Port Number. If you already have a character, press Control+E
+   and check that its Mud Name is StickMUD.
+4. Connect, and log in to the game or make a new character. If the game asks
+   to enable sound, choose yes.
 5. Type: soundpack
    The game answers that soundpack @PACK@ is noted. You do this once for
    each character.
