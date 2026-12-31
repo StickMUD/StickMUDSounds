@@ -12,8 +12,9 @@ How to install
 1. Unzip the pack. It holds one folder, named StickMUD.
 2. Move that folder into the folder "worlds", where MUSHclient is installed.
    Any other folder works too, as long as the files stay together.
-3. In MUSHclient, open the File menu and choose Open World. Open the file
-   StickMUD.mcl in the StickMUD folder. It connects to the game.
+3. In MUSHclient, open the File menu and choose Open World, or press
+   Control+O. Open the file StickMUD.mcl in the StickMUD folder. It connects
+   to the game.
 4. Log in to the game.
 5. Type: media on
 6. Type: media play comm.tell
@@ -25,11 +26,12 @@ If you already have a world for StickMUD
 Keep your world, and add only the plugin:
 
 1. Unzip the pack and move the folder as above.
-2. Open your own world. In the File menu, choose Plugins, then Add. Pick
-   StickMUD_Sounds.xml in the StickMUD folder.
-3. To hear sounds while another window is in front, type this in MUSHclient's
-   Immediate window, which is in the Game menu, with Lua as the script
-   language:
+2. Open your own world. In the File menu, choose Plugins, or press
+   Shift+Control+P. Choose Add, and pick StickMUD_Sounds.xml in the StickMUD
+   folder.
+3. To hear sounds while another window is in front, choose Immediate in the
+   Game menu, or press Control+I. With Lua as the world's script language,
+   type this and choose Run:
    SetOption("play_sounds_in_background", 1)
 4. Save your world, disconnect and connect again. The game learns that you
    can hear sounds when you connect.
