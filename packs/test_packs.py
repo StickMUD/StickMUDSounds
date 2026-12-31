@@ -116,6 +116,7 @@ class Packs(unittest.TestCase):
         self.assertEqual(rules, [
             "#trigger {!!SOUND(Off*)} {#gagline all;#pc 0 stop}",
             "#trigger {!!SOUND(* V=* L=* U=*)} {#gagline all;#play {%1} %2}",
+            "#trigger {StickMUD rebooted *} {media pack found 7}",
             "#alias {soundpack} {media pack 7}"])
 
     def test_the_readme_files_say_the_steps(self):
@@ -163,7 +164,7 @@ local function record(name, code)
 end
 PlaySound = record("PlaySound", tonumber(arg[1]))
 StopSound, Note, ColourTell = record("StopSound"), record("Note"), record("ColourTell")
-NoteStyle = record("NoteStyle")
+NoteStyle, SendNoEcho = record("NoteStyle"), record("SendNoEcho")
 RGBColourToName = tostring
 GetPluginID = function() return "id" end
 GetPluginInfo = function(id, what)
@@ -273,8 +274,24 @@ class MushclientPlugin(unittest.TestCase):
                           result=30004)
         self.assertEqual(sum(call.startswith("Note|") for call in calls), 1)
 
+    def test_it_tells_the_game_its_number(self):
+        # The game prints this line at the end of each sign-in.
+        self.assertEqual(self.lua(
+            "on_sign_in()\nprint(table.concat(calls, '\\n'))"),
+            ["SendNoEcho|media pack found @PACK@"])
+        trigger = self.plugin.findall(".//trigger")[1]
+        self.assertEqual(trigger.get("script"), "on_sign_in")
+        for option in ("enabled", "regexp", "keep_evaluating"):
+            self.assertEqual(trigger.get(option), "y", option)
+        for option in ("omit_from_output", "omit_from_log"):
+            self.assertIsNone(trigger.get(option), option)
+        line = "StickMUD rebooted 13m 24s ago. The next scheduled reboot is"
+        self.assertRegex(line, trigger.get("match"))
+        self.assertRegex("StickMUD rebooted 1s ago.", trigger.get("match"))
+        self.assertNotRegex(f"Bob says: {line}", trigger.get("match"))
+
     def test_the_trigger(self):
-        [trigger] = self.plugin.iter("trigger")
+        trigger = self.plugin.findall(".//trigger")[0]
         for line in ("!!SOUND(Off)", "You wait. !!SOUND(a.wav V=1)",
                      "!!MUSIC(a.mp3)"):
             self.assertRegex(line, trigger.get("match"))
@@ -295,6 +312,8 @@ class MushclientWorld(unittest.TestCase):
                        "play_sounds_in_background"):
             self.assertEqual(world.get(option), "y", option)
         self.assertEqual(world.get("script_language"), "Lua")
+        # Without it the client gives the game a blank name.
+        self.assertEqual(world.get("terminal_identification"), "mushclient")
         self.assertFalse({"player", "password"} & set(world.keys()))
         self.assertEqual(root.find("include").attrib, {
             "name": r"$WORLDDIR\StickMUD_Sounds.xml", "plugin": "y"})

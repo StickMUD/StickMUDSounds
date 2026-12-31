@@ -17,7 +17,8 @@ How to install
    Control+O. Open the file StickMUD.mcl in the StickMUD folder. It connects
    to the game.
 4. Log in to the game, or make a new character. If the game asks to enable
-   sound, choose yes.
+   sound, choose yes. The game then says that it found soundpack @PACK@. It
+   says so once for each character.
 5. Type: media on
 6. Type: media play comm.tell
    You hear the sound of a tell.
@@ -53,7 +54,7 @@ help media                  tells you the rest
 
 When a new pack comes out
 
-Get it at:
+The game tells you when there is a new pack. Get it at:
 
 https://github.com/StickMUD/StickMUDSounds/releases/latest
 
@@ -65,7 +66,9 @@ yet stays silent.
 If something is wrong
 
 You see lines that start with !!SOUND: the plugin isn't loaded, or triggers
-are turned off for your world.
+are turned off for your world. If you play the same character in another
+client, type media pack off there. The plugin tells the game again when you
+are back.
 
 You hear nothing: type media in the game. It says whether sound is on, and
 that it reaches you over MSP. If it says there is no sound protocol, connect
@@ -75,8 +78,9 @@ folder "sounds" must be beside StickMUD_Sounds.xml, in the same folder.
 
 How to remove the pack
 
-Remove the plugin in the File menu, under Plugins, and delete the StickMUD
-folder. If your own world file is in that folder, move it out first.
+In the game, type media pack off. Remove the plugin in the File menu, under
+Plugins, and delete the StickMUD folder. If your own world file is in that
+folder, move it out first.
 
 
 About the sounds

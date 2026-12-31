@@ -32,12 +32,10 @@ How to install
    7680 as the Port Number. If you already have a character, press Control+E
    and check that its Mud Name is StickMUD.
 4. Connect, and log in to the game or make a new character. If the game asks
-   to enable sound, choose yes.
-5. Type: soundpack
-   The game answers that soundpack @PACK@ is noted. You do this once for
-   each character.
-6. Type: media on
-7. Type: media play comm.tell
+   to enable sound, choose yes. The game then says that it found soundpack
+   @PACK@. It says so once for each character.
+5. Type: media on
+6. Type: media play comm.tell
    You hear the sound of a tell.
 
 
@@ -54,7 +52,7 @@ help media                  tells you the rest
 
 When a new pack comes out
 
-The media command in the game tells you when there is a new pack. Get it at:
+The game tells you when there is a new pack. Get it at:
 
 https://github.com/StickMUD/StickMUDSounds/releases/latest
 
@@ -64,14 +62,14 @@ https://github.com/StickMUD/StickMUDSounds/releases/latest
 3. Copy only the file sounds.set from its folder "StickMUD" into the folder
    "StickMUD" in "VIP Mud", and let it replace the old one. Keep your own
    StickMUD.set, because your rules may be in it.
-4. Connect and type soundpack again, with each character.
+4. Connect. The game says that it found the new pack.
 
 
 If something is wrong
 
-You hear nothing: type soundpack, then media on. Each character needs both
-once. Then type media. It says whether sound is on, and that it reaches you
-over MSP.
+You hear nothing: type media on. Each character needs it once. Then type
+media. It says whether sound is on, and that it reaches you over MSP. If it
+says that it waits for a soundpack, type soundpack.
 
 VIPMud says "File not found": the game doesn't know your pack. Type
 soundpack. If it still happens, the sounds are in the wrong folder. The file
@@ -84,12 +82,14 @@ didn't load the pack. Check that the Mud name of your character is StickMUD.
 VIPMud reads out lines that start with !!SOUND: check the Mud name too.
 
 You play the same character in another client and see lines that start with
-!!SOUND: type media pack off there, and soundpack when you are back.
+!!SOUND: type media pack off there. The pack tells the game again when you
+are back.
 
 
 How to remove the pack
 
 1. In the game, type: media pack off
+   Then close VIPMud.
 2. In the folder "VIP Mud", open "StickMUD". Delete sounds.set, and take the
    #load line out of StickMUD.set.
 3. In the folder "sounds", delete the folders combat, comm, event, fishing,

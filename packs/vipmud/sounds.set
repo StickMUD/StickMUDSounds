@@ -4,5 +4,7 @@
 ; version doesn't have it, and there these rules do the work.
 #trigger {!!SOUND(Off*)} {#gagline all;#pc 0 stop}
 #trigger {!!SOUND(* V=* L=* U=*)} {#gagline all;#play {%1} %2}
-; Type soundpack once, so the game knows which sounds you have.
+; The game prints this line when you sign in. The answer tells it which
+; sounds you have. If it ever fails to, type soundpack.
+#trigger {StickMUD rebooted *} {media pack found @PACK@}
 #alias {soundpack} {media pack @PACK@}

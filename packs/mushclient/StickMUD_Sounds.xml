@@ -31,6 +31,15 @@ the game.
    sequence="1"
   >
   </trigger>
+  <trigger
+   enabled="y"
+   keep_evaluating="y"
+   match="^StickMUD rebooted .+ ago\."
+   regexp="y"
+   script="on_sign_in"
+   sequence="1"
+  >
+  </trigger>
 </triggers>
 
 <script>
@@ -109,6 +118,12 @@ local function show_rest(line, shown, styles)
     NoteStyle(0)
     Note("")
   end
+end
+
+-- The game prints the line for this when you sign in. The answer tells it
+-- which sounds you have.
+function on_sign_in()
+  SendNoEcho("media pack found @PACK@")
 end
 
 function on_tag(name, line, wildcards, styles)
