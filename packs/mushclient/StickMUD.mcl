@@ -9,6 +9,7 @@
    id="b1e7c2a94d5f60831a2b3c4d"
    site="stickmud.com"
    port="7680"
+   terminal_identification="mushclient"
    script_language="Lua"
    enable_scripts="y"
    enable_triggers="y"
