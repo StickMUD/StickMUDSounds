@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE muclient>
+<muclient>
+<plugin
+   name="StickMUD_Sounds"
+   author="StickMUD"
+   id="5f1c0a7b2d9e4c63a8b1e0d7"
+   language="Lua"
+   purpose="Plays StickMUD's sound effects"
+   date_written="2026-12-31"
+   requires="4.98"
+   version="@PACK@.0"
+   >
+<description trim="y">
+Plays StickMUD's sound effects from the sounds folder beside this plugin.
+The game says which sound to play, on a line such as !!SOUND(comm/tell.mp3).
+This plugin hides that line. To change what you hear, type "help media" in
+the game.
+</description>
+</plugin>
+
+<triggers>
+  <trigger
+   enabled="y"
+   keep_evaluating="y"
+   match="!!(SOUND|MUSIC)\([^()]*\)"
+   omit_from_log="y"
+   omit_from_output="y"
+   regexp="y"
+   script="on_tag"
+   sequence="1"
+  >
+  </trigger>
+</triggers>
+
+<script>
+<![CDATA[
+local TELOPT_MSP = 90
+local TAG = "!!(%u+)%(([^()]*)%)"
+local told_of_error = false
+
+-- The game offers MSP, the MUD Sound Protocol. Accepting it is how the game
+-- learns that this client plays sound.
+function OnPluginTelnetRequest(option, kind)
+  return option == TELOPT_MSP and (kind == "WILL" or kind == "SENT_DO")
+end
+
+-- The file for a name from the game, or nil for a name that could lead out
+-- of the sounds folder. The pack has WAV files, the only kind MUSHclient
+-- plays.
+function sound_path(name)
+  local file = name:match("^([%w_/]+)%.%w+$")
+  if not file or file:sub(1, 1) == "/" then
+    return nil
+  end
+  return GetPluginInfo(GetPluginID(), 20) .. "sounds\\" ..
+         file:gsub("/", "\\") .. ".wav"
+end
+
+-- MUSHclient takes decibels, the game sends 1 to 100.
+function decibels(volume)
+  return 20 * math.log10(math.min(volume, 100) / 100)
+end
+
+-- The next sound or music tag in a line: where it starts and ends, its kind
+-- and what its brackets hold. Another word in the same form is the game's text.
+local function find_tag(line, at)
+  local first, last, kind, body = line:find(TAG, at)
+  while first and kind ~= "SOUND" and kind ~= "MUSIC" do
+    first, last, kind, body = line:find(TAG, last + 1)
+  end
+  return first, last, kind, body
+end
+
+local function play(body)
+  local name = body:match("^%S+") or ""
+  local volume = tonumber(body:match("%sV=(%d+)") or 100)
+  local path = sound_path(name)
+
+  if name:lower() == "off" then
+    StopSound(0)
+  elseif path and volume > 0 then
+    local code = PlaySound(0, path, false, decibels(volume), 0)
+    if code ~= error_code.eOK and code ~= error_code.eFileNotFound and
+       not told_of_error then
+      told_of_error = true
+      Note("StickMUD sounds: MUSHclient can't play " .. path)
+    end
+  end
+end
+
+-- Shows the given parts of a hidden line, in their own colors.
+local function show_rest(line, shown, styles)
+  local start, any = 1, false
+  for _, run in ipairs(styles) do
+    local finish = start + #run.text - 1
+    for _, part in ipairs(shown) do
+      local text = line:sub(math.max(start, part[1]), math.min(finish, part[2]))
+      if text ~= "" then
+        any = true
+        NoteStyle(run.style)
+        ColourTell(RGBColourToName(run.textcolour),
+                   RGBColourToName(run.backcolour), text)
+      end
+    end
+    start = finish + 1
+  end
+  if any then
+    NoteStyle(0)
+    Note("")
+  end
+end
+
+function on_tag(name, line, wildcards, styles)
+  local shown, rest, at = {}, "", 1
+  while true do
+    local first, last, kind, body = find_tag(line, at)
+    local finish = (first or #line + 1) - 1
+    shown[#shown + 1] = {at, finish}
+    rest = rest .. line:sub(at, finish)
+    if not first then break end
+    if kind == "SOUND" then
+      play(body)
+    end
+    at = last + 1
+  end
+  if rest:match("%S") then
+    show_rest(line, shown, styles)
+  end
+end
+]]>
+</script>
+</muclient>

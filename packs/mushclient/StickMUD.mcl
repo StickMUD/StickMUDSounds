@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE muclient>
+<!-- StickMUD, with its sound effects. Open this file in MUSHclient. -->
+<muclient>
+<world
+   muclient_version="5.06"
+   world_file_version="15"
+   name="StickMUD"
+   id="b1e7c2a94d5f60831a2b3c4d"
+   site="stickmud.com"
+   port="7680"
+   script_language="Lua"
+   enable_scripts="y"
+   enable_triggers="y"
+   play_sounds_in_background="y"
+   >
+</world>
+<include name="$WORLDDIR\StickMUD_Sounds.xml" plugin="y"/>
+</muclient>

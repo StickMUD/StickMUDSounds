@@ -3,6 +3,10 @@ that supports the gameplay of StickMUD.  The typical usage
 pattern is that the files are downloaded into a game client
 and the files are used to enhance the player experience. 
 
+The short sound effects in the folders combat, comm, event,
+fishing, status, ui and world, under sounds, were made for
+StickMUD.  They are free to use and share.
+
 All of the 10 minute ambiences on this site were created
 by gm[at]tabletopaudio[dot]com also know as "Tabletop Audio"
 on Facebook and Twitter.  Please refer to Tabletop Audio for
