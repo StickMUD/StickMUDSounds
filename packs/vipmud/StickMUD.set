@@ -1,0 +1,3 @@
+; StickMUD: rules for every character. Yours can go below the last line.
+; The next line loads the soundpack.
+#load StickMUD\sounds.set

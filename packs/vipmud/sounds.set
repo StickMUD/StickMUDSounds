@@ -1,0 +1,8 @@
+; StickMUD soundpack @PACK@ for VIPMud.
+; The game sends a line such as !!SOUND(comm/tell.mp3 V=50 L=1 U=address).
+; VIPMud's own sound protocol handles that line when it is on. The free
+; version doesn't have it, and there these rules do the work.
+#trigger {!!SOUND(Off*)} {#gagline all;#pc 0 stop}
+#trigger {!!SOUND(* V=* L=* U=*)} {#gagline all;#play {%1} %2}
+; Type soundpack once, so the game knows which sounds you have.
+#alias {soundpack} {media pack @PACK@}

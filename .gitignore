@@ -1,1 +1,3 @@
 tools/
+dist/
+__pycache__/
