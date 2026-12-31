@@ -22,14 +22,16 @@ How to install
 
 1. Start VIPMud once, then close it. This makes the folder "VIP Mud" in your
    Documents folder.
-2. Unzip everything in this pack into that "VIP Mud" folder. It adds to the
-   folders "sounds" and "StickMUD" there.
+2. Unzip everything in this pack into that "VIP Mud" folder. Windows
+   suggests a new folder named after the pack: change it to the "VIP Mud"
+   folder. The pack adds to the folders "sounds" and "StickMUD" there.
 3. Start VIPMud and add a character. Type the Mud name as StickMUD, with the
    same capital letters. The host name is stickmud.com and the port is 7680.
    If you already have a character, check that its Mud name is StickMUD.
-4. Connect and log in to the game.
+4. Connect, and log in to the game or make a new character.
 5. Type: soundpack
-   The game answers that soundpack @PACK@ is noted. You do this once.
+   The game answers that soundpack @PACK@ is noted. You do this once for
+   each character.
 6. Type: media on
 7. Type: media play comm.tell
    You hear the sound of a tell.
@@ -52,21 +54,33 @@ The media command in the game tells you when there is a new pack. Get it at:
 
 https://github.com/StickMUD/StickMUDSounds/releases/latest
 
-Unzip it into the "VIP Mud" folder as before, and let it replace
-sounds.set. Then connect and type soundpack again.
+1. Unzip it into a new folder, not into the "VIP Mud" folder.
+2. Copy its folder "sounds" into the "VIP Mud" folder, and let it replace
+   the files there.
+3. Copy only the file sounds.set from its folder "StickMUD" into the folder
+   "StickMUD" in "VIP Mud", and let it replace the old one. Keep your own
+   StickMUD.set, because your rules may be in it.
+4. Connect and type soundpack again, with each character.
 
 
 If something is wrong
+
+You hear nothing: type soundpack, then media on. Each character needs both
+once. Then type media. It says whether sound is on, and that it reaches you
+over MSP.
 
 VIPMud says "File not found": the game doesn't know your pack. Type
 soundpack. If it still happens, the sounds are in the wrong folder. The file
 tell.mp3 belongs in the folder "comm", in the folder "sounds", in the folder
 "VIP Mud".
 
-The game answers "What?" to soundpack: VIPMud didn't load the pack. Check
-that the Mud name of your character is StickMUD.
+You type soundpack, and the game doesn't say that the pack is noted: VIPMud
+didn't load the pack. Check that the Mud name of your character is StickMUD.
 
-VIPMud reads out lines that start with !!SOUND: the same check helps.
+VIPMud reads out lines that start with !!SOUND: check the Mud name too.
+
+You play the same character in another client and see lines that start with
+!!SOUND: type media pack off there, and soundpack when you are back.
 
 
 How to remove the pack

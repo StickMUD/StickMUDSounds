@@ -9,13 +9,14 @@ Checked with MUSHclient 5.06.
 
 How to install
 
-1. Unzip the pack. It holds one folder, named StickMUD.
+1. Unzip the pack. In it is a folder named StickMUD, which holds the file
+   StickMUD.mcl.
 2. Move that folder into the folder "worlds", where MUSHclient is installed.
    Any other folder works too, as long as the files stay together.
 3. In MUSHclient, open the File menu and choose Open World, or press
    Control+O. Open the file StickMUD.mcl in the StickMUD folder. It connects
    to the game.
-4. Log in to the game.
+4. Log in to the game, or make a new character.
 5. Type: media on
 6. Type: media play comm.tell
    You hear the sound of a tell.
@@ -30,9 +31,10 @@ Keep your world, and add only the plugin:
    Shift+Control+P. Choose Add, and pick StickMUD_Sounds.xml in the StickMUD
    folder.
 3. To hear sounds while another window is in front, choose Immediate in the
-   Game menu, or press Control+I. With Lua as the world's script language,
-   type this and choose Run:
+   Game menu, or press Control+I. Type this and choose Run:
    SetOption("play_sounds_in_background", 1)
+   It needs scripting turned on, with Lua as the language. To check, choose
+   Configure, then Scripting, in the Game menu, or press Shift+Control+6.
 4. Save your world, disconnect and connect again. The game learns that you
    can hear sounds when you connect.
 
@@ -66,7 +68,8 @@ are turned off for your world.
 
 You hear nothing: type media in the game. It says whether sound is on, and
 that it reaches you over MSP. If it says there is no sound protocol, connect
-again with the plugin loaded.
+again with the plugin loaded. If it says all is well, check the files: the
+folder "sounds" must be beside StickMUD_Sounds.xml, in the same folder.
 
 
 How to remove the pack

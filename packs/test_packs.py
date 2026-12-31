@@ -134,6 +134,17 @@ class Packs(unittest.TestCase):
         for words in (r"#load StickMUD\sounds.set", "media pack off",
                       "soundpack 7"):
             self.assertIn(words, vipmud)
+        # And the update too.
+        update = vipmud[vipmud.index("When a new pack comes out"):
+                        vipmud.index("If something is wrong")]
+        self.assertIn("Keep your own StickMUD.set", " ".join(update.split()))
+        # The game keeps the number with the character.
+        self.assertIn("once for each character", " ".join(vipmud.split()))
+        # The game answers an unknown command with any of many remarks.
+        self.assertNotIn('"What?"', vipmud)
+        for readme in (vipmud, mushclient):
+            self.assertIn("You hear nothing", readme)
+        self.assertIn('folder "sounds" must be beside', mushclient)
 
 
 MUSHCLIENT = ROOT / "packs/mushclient"
