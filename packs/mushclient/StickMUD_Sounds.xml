@@ -62,6 +62,16 @@ function decibels(volume)
   return 20 * math.log10(math.min(volume, 100) / 100)
 end
 
+-- The next sound or music tag in a line: where it starts and ends, its kind
+-- and what its brackets hold. Another word in the same form is the game's text.
+local function find_tag(line, at)
+  local first, last, kind, body = line:find(TAG, at)
+  while first and kind ~= "SOUND" and kind ~= "MUSIC" do
+    first, last, kind, body = line:find(TAG, last + 1)
+  end
+  return first, last, kind, body
+end
+
 local function play(body)
   local name = body:match("^%S+") or ""
   local volume = tonumber(body:match("%sV=(%d+)") or 100)
@@ -79,16 +89,8 @@ local function play(body)
   end
 end
 
--- Shows the parts of a hidden line that aren't tags, in their own colors.
-local function show_rest(line, styles)
-  local shown, at = {}, 1
-  while true do
-    local first, last = line:find(TAG, at)
-    shown[#shown + 1] = {at, (first or #line + 1) - 1}
-    if not first then break end
-    at = last + 1
-  end
-
+-- Shows the given parts of a hidden line, in their own colors.
+local function show_rest(line, shown, styles)
   local start, any = 1, false
   for _, run in ipairs(styles) do
     local finish = start + #run.text - 1
@@ -110,13 +112,20 @@ local function show_rest(line, styles)
 end
 
 function on_tag(name, line, wildcards, styles)
-  for kind, body in line:gmatch(TAG) do
+  local shown, rest, at = {}, "", 1
+  while true do
+    local first, last, kind, body = find_tag(line, at)
+    local finish = (first or #line + 1) - 1
+    shown[#shown + 1] = {at, finish}
+    rest = rest .. line:sub(at, finish)
+    if not first then break end
     if kind == "SOUND" then
       play(body)
     end
+    at = last + 1
   end
-  if line:gsub(TAG, ""):match("%S") then
-    show_rest(line, styles)
+  if rest:match("%S") then
+    show_rest(line, shown, styles)
   end
 end
 ]]>

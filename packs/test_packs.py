@@ -241,6 +241,18 @@ class MushclientPlugin(unittest.TestCase):
             ["NoteStyle|1", "ColourTell|7|0|You wait. ", "NoteStyle|0",
              "Note|"])
 
+    def test_only_sound_tags_are_removed(self):
+        for line, shown in (
+                ("Try !!HELP(topic). !!SOUND(Off)", "Try !!HELP(topic). "),
+                ("!!SOUND(Off) !!HELP(topic)", " !!HELP(topic)"),
+                ("!!SOUND(Off)!!HELP(a) !!MUSIC(Off)", "!!HELP(a) ")):
+            with self.subTest(line):
+                calls = self.played(line)
+                self.assertEqual(calls[0], "StopSound|0")
+                self.assertEqual("".join(
+                    call.split("|")[3] for call in calls
+                    if call.startswith("ColourTell")), shown)
+
     def test_each_color_is_kept(self):
         line = "Red blue !!SOUND(Off) end"
         runs = "{text='Red ',textcolour=1,backcolour=0,style=0}," \
