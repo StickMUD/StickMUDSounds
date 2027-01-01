@@ -46,6 +46,17 @@ class Loops(unittest.TestCase):
             with self.subTest(name):
                 yield loop
 
+    def test_every_place_has_its_loop(self):
+        places = {"cave", "city", "crypt", "desert", "fire", "forest",
+                  "frost", "hearth", "plains", "swamp", "trail", "village",
+                  "water"}
+        places |= {f"{name}-night" for name in (
+            "city", "desert", "forest", "plains", "swamp", "trail",
+            "village")}
+        self.assertEqual(set(make_ambience.LOOPS), places)
+        self.assertEqual({file.name for file in make_ambience.OUT.iterdir()},
+                         {f"{name}.mp3" for name in places})
+
     def test_length(self):
         # A frame more or less would be a gap at the join.
         for loop in self.each():
