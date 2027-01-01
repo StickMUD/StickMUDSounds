@@ -40,7 +40,7 @@ RATE = 22050
 SECONDS = 64
 FRAMES = SECONDS * RATE
 LEVEL = -25.0  # the loud parts of every loop, RMS in dBFS
-PEAK = 0.42    # the most a sample may reach, -7.5 dBFS
+PEAK = 0.42    # the most a sample may reach before the MP3, -7.5 dBFS
 OUT = Path(__file__).resolve().parent.parent / "sounds" / "ambience"
 HERTZ = np.fft.rfftfreq(FRAMES, 1 / RATE)
 
@@ -53,22 +53,11 @@ def db(decibels: float) -> float:
     return 10 ** (decibels / 20)
 
 
-def unit(x: np.ndarray) -> np.ndarray:
-    """The same sound with an RMS of 1."""
-    return x / np.sqrt(np.mean(x ** 2))
-
-
 def band(low: float, high: float, slope: float = 2.0) -> np.ndarray:
     """A curve over HERTZ that passes low to high, with soft edges."""
     hertz = np.maximum(HERTZ, 1e-3)
     return 1 / np.sqrt((1 + (low / hertz) ** (2 * slope)) *
                        (1 + (hertz / high) ** (2 * slope)))
-
-
-def shaped(rng: np.random.Generator, curve: np.ndarray) -> np.ndarray:
-    """Noise with this spectrum, which repeats without a join."""
-    return unit(np.fft.irfft(np.fft.rfft(rng.standard_normal(FRAMES)) * curve,
-                             FRAMES))
 
 
 def filtered(x: np.ndarray, curve: np.ndarray) -> np.ndarray:
