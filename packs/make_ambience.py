@@ -17,8 +17,9 @@ the end goes on at the start, so the end joins the start with no cross-fade.
 
 Nothing may come back in the same shape again and again, such as a pigeon's
 three notes or a hammer's even blows: that is what a listener tires of first.
-Nothing may be sudden either, or sound like speech, a tune or one of the game's
-effects: players listen to a screen reader over these for hours.
+A held tone that slides, such as a creaking beam, wails when it comes every few
+seconds. Nothing may be sudden either, or sound like speech, a tune or one of
+the game's effects: players listen to a screen reader over these for hours.
 
 Output: mono, 22,050 Hz, 64 kbit/s MP3, with their loud parts all at the same
 level.
@@ -293,33 +294,16 @@ def thrush(rng: np.random.Generator) -> np.ndarray:
     return np.concatenate(notes)
 
 
-def creak(rng: np.random.Generator, base: float, seconds: float
-          ) -> np.ndarray:
-    """Something heavy that gives a little: a bough, a chair, a stone. Its
-    pitch wanders, and it catches and slips unevenly."""
-    t = clock(seconds)
-    x = t / seconds
-    hertz = base * (1 + rng.uniform(-0.15, 0.2) * x + 0.05 * np.sin(
-        2 * np.pi * (rng.uniform(0.6, 1.8) * x + rng.uniform())))
-    slip = 0.65 + 0.35 * tone(rng.uniform(7, 10) + 5 * np.sin(
-        2 * np.pi * rng.uniform(0.7, 1.6) * x))
-    sound = sum(tone(part * hertz) / part ** 1.3 for part in range(1, 6))
-    return sound * slip * bump(len(t), 0.4)
-
-
 def forest() -> np.ndarray:
     """Under trees: a thrush and smaller, higher birds, near and far, with
-    the echo of a wood, and a bough that creaks now and then."""
+    the echo of a wood."""
     rng = np.random.default_rng(169)
     birds = np.zeros(FRAMES)
     for at in spread(rng, 15, 0.9):
-        add(birds, thrush(rng), at, rng.uniform(0.2, 0.55))
+        add(birds, thrush(rng), at, rng.uniform(0.2, 0.52))
     for at in spread(rng, 11, 0.9) + 1:
         add(birds, warble(rng, rng.uniform(3300, 4300)), at,
             rng.uniform(0.08, 0.3))
-    for at in spread(rng, 4, 0.9) + 6:
-        add(birds, creak(rng, rng.uniform(210, 330), rng.uniform(0.7, 1.3)),
-            at, rng.uniform(0.06, 0.12))
     return echo(birds, rng, decay=1.7, high=3000, wet=0.6)
 
 
@@ -430,19 +414,19 @@ def link(rng: np.random.Generator) -> np.ndarray:
 
 
 def crypt() -> np.ndarray:
-    """A burial vault: a very low hum, stone that groans under its own
-    weight, a rare drop of water and a chain, all with a long echo."""
-    rng = np.random.default_rng(66)
+    """A burial vault: a very low hum, grit that falls from old stone, a rare
+    drop of water and a chain, all with a long echo."""
+    rng = np.random.default_rng(1666)
     low = hum(rng, ((73, 1.0), (104, 0.6), (155, 0.25)))
     vault = np.zeros(FRAMES)
-    for at in spread(rng, 7, 0.8):
-        add(vault, creak(rng, rng.uniform(85, 150), rng.uniform(2.0, 3.6)),
-            at, rng.uniform(0.12, 0.3))
-    for at in spread(rng, 11, 0.95) + 2:
-        add(vault, drip(rng), at, rng.uniform(0.15, 0.7))
+    for at in spread(rng, 10, 0.9):
+        add(vault, pebbles(rng, rng.integers(2, 8), 500, 1300), at,
+            rng.uniform(0.1, 0.2))
+    for at in spread(rng, 13, 0.95) + 2:
+        add(vault, drip(rng), at, rng.uniform(0.05, 0.1))
     for at in (8, 29, 50):
-        add(vault, link(rng), at, rng.uniform(0.05, 0.12))
-    return 0.014 * low + echo(vault, rng, decay=2.8, high=1500, wet=0.7)
+        add(vault, link(rng), at, rng.uniform(0.035, 0.07))
+    return 0.004 * low + echo(vault, rng, decay=1.6, high=1500, wet=0.5)
 
 
 def hens(rng: np.random.Generator) -> np.ndarray:
@@ -543,17 +527,13 @@ def icicles(rng: np.random.Generator) -> np.ndarray:
 
 
 def frost() -> np.ndarray:
-    """A frozen waste: ice that rings softly, splinters that fall, and the
-    deep groan of the ice itself."""
+    """A frozen waste: ice that rings softly, and splinters that fall."""
     rng = np.random.default_rng(32)
     waste = np.zeros(FRAMES)
     for at in spread(rng, 14, 0.9):
         add(waste, glass(rng), at, rng.uniform(0.1, 0.4))
     for at in spread(rng, 13, 0.95) + 2:
         add(waste, icicles(rng), at, rng.uniform(0.15, 0.6))
-    for at in spread(rng, 5, 0.9) + 5:
-        add(waste, creak(rng, rng.uniform(95, 190), rng.uniform(1.2, 2.6)),
-            at, rng.uniform(0.07, 0.16))
     return echo(waste, rng, decay=1.6, high=3600, wet=0.45)
 
 
@@ -735,15 +715,12 @@ def insects(rng: np.random.Generator, crickets: int, trills: int
 
 
 def forest_night() -> np.ndarray:
-    """Under trees at night: an owl, three times and never the same, a few
-    insects, and boughs that creak."""
+    """Under trees at night: an owl, three times and never the same, and a few
+    insects."""
     rng = np.random.default_rng(1169)
     wood = 0.5 * insects(rng, 15, 8)
-    for at, gain in ((6, 0.1), (29, 0.06), (48, 0.07)):
+    for at, gain in ((6, 0.09), (29, 0.06), (48, 0.062)):
         add(wood, owl(rng), at, gain)
-    for at in spread(rng, 6, 0.9) + 3:
-        add(wood, creak(rng, rng.uniform(190, 320), rng.uniform(0.7, 1.5)),
-            at, rng.uniform(0.05, 0.11))
     return echo(wood, rng, decay=1.7, high=3000, wet=0.55)
 
 
@@ -780,29 +757,27 @@ def desert_night() -> np.ndarray:
 
 def village_night() -> np.ndarray:
     """A village asleep: crickets in the gardens, a dog a few farms away, a
-    shutter that creaks, and an owl, once."""
+    shutter that knocks, and an owl, once."""
     rng = np.random.default_rng(2420)
     lane = 0.6 * insects(rng, 21, 5)
     for at, gain in ((11, 0.07), (35, 0.04), (54, 0.06)):
         add(lane, dog(rng), at, gain)
     for at in (5, 24, 42):
-        add(lane, creak(rng, rng.uniform(330, 520), rng.uniform(0.5, 1.0)),
-            at, rng.uniform(0.04, 0.08))
+        add(lane, tap(rng), at, rng.uniform(0.05, 0.1))
     add(lane, owl(rng), 47, 0.06)
     return echo(lane, rng, decay=0.9, high=2800, wet=0.35)
 
 
 def city_night() -> np.ndarray:
-    """A city late at night: one far bell, someone who walks home, a sign
-    that creaks on its hinge, and a cricket in a wall."""
+    """A city late at night: one far bell, someone who walks home, a
+    shutter that knocks, and a cricket in a wall."""
     rng = np.random.default_rng(1056)
     bells = np.zeros(FRAMES)
     add(bells, bell_stroke(rng, 233), 8)
     street = 0.35 * insects(rng, 22, 3)
     add(street, steps(rng), 25, 0.35)
     for at in (3, 19, 41, 57):
-        add(street, creak(rng, rng.uniform(420, 680), rng.uniform(0.4, 0.9)),
-            at, rng.uniform(0.03, 0.07))
+        add(street, tap(rng), at, rng.uniform(0.05, 0.1))
     return (0.028 * echo(bells, rng, decay=2.0, high=1100, wet=0.5) +
             echo(street, rng, decay=1.1, high=2400, wet=0.4))
 
@@ -820,13 +795,394 @@ def swamp_night() -> np.ndarray:
     return echo(bog, rng, decay=1.1, high=2600, wet=0.4)
 
 
+# ---------------------------------------------------------------------------
+# Stone, water and work
+# ---------------------------------------------------------------------------
+
+def door(rng: np.random.Generator) -> np.ndarray:
+    """A heavy door that closes, rooms away: a soft boom, then its latch."""
+    t = clock(1.1)
+    sound = np.zeros(len(t))
+    for hertz, gain, last in ((rng.uniform(68, 84), 1.0, 0.2),
+                              (rng.uniform(120, 160), 0.6, 0.13),
+                              (rng.uniform(230, 300), 0.25, 0.07)):
+        sound += gain * np.exp(-t / last) * np.sin(2 * np.pi * hertz * t)
+    sound *= np.minimum(1, t / 0.03)
+    start = int(rng.uniform(0.3, 0.5) * RATE)
+    latch = snap(rng, 600, 900)
+    sound[start:start + len(latch)] += 0.25 * latch
+    return sound * np.minimum(1, (t[-1] - t) / 0.2)
+
+
+def tap(rng: np.random.Generator) -> np.ndarray:
+    """A rope that swings against a pole: one to four dull taps, each at a
+    time of its own, with no pitch for an echo to draw out."""
+    sound = np.zeros(int(4.5 * RATE))
+    dull = np.exp(-np.linspace(0, 5, 45))
+    at = 0.0
+    for _ in range(rng.integers(1, 5)):
+        t = clock(0.08)
+        hit = np.convolve(rng.standard_normal(len(t)) * np.exp(
+            -t / rng.uniform(0.004, 0.009)), dull / dull.sum(), "same")
+        start = int(at * RATE)
+        sound[start:start + len(t)] += (hit / np.abs(hit).max() *
+                                        rng.uniform(0.3, 1))
+        at += rng.uniform(0.35, 1.3)
+    return sound
+
+
+def torch(rng: np.random.Generator, count: int) -> np.ndarray:
+    """Torches on a wall: a few sparks at a time, with quiet between."""
+    loop = np.zeros(FRAMES)
+    for middle in spread(rng, count, 0.95):
+        for late in rng.exponential(0.4, rng.integers(1, 8)):
+            add(loop, spark(rng), middle + late, rng.uniform(0.2, 0.8))
+    return filtered(loop, band(60, 1900, 1.0))
+
+
+def castle() -> np.ndarray:
+    """A great stone building: torches, a door that closes rooms away, a rope
+    that taps a pole, and someone who walks a far passage."""
+    rng = np.random.default_rng(8886)
+    low = hum(rng, ((65, 1.0), (98, 0.5)))
+    torches = 0.5 * torch(rng, 20)
+    hall = np.zeros(FRAMES)
+    for at in spread(rng, 10, 0.95) + 2:
+        add(hall, tap(rng), at, rng.uniform(0.1, 0.4))
+    for at, gain in ((11, 0.045), (33, 0.03), (54, 0.04)):
+        add(hall, door(rng), at, gain)
+    add(hall, steps(rng), 38, 0.2)
+    return 0.0012 * low + torches + echo(hall, rng, decay=1.6, high=1300,
+                                         wet=0.45)
+
+
+def stone(rng: np.random.Generator, low: float, high: float) -> np.ndarray:
+    """One small stone that hits another: a dry knock, mostly without a
+    pitch, since a pitched one sounds like a wood block."""
+    t = clock(0.05)
+    dull = np.exp(-np.linspace(0, 5, 15))
+    knock = np.convolve(rng.standard_normal(len(t)) * np.exp(
+        -t / rng.uniform(0.002, 0.006)), dull / dull.sum(), "same")
+    body = np.exp(-t / 0.006) * np.sin(2 * np.pi * rng.uniform(low, high) * t)
+    return knock / np.abs(knock).max() + 0.35 * body
+
+
+def pebbles(rng: np.random.Generator, count: int, low: float, high: float
+            ) -> np.ndarray:
+    """Small stones that slip and roll: a loose scatter that thins out."""
+    sound = np.zeros(int(3.2 * RATE))
+    for at in np.sort(rng.beta(1.3, 3, count)) * 2.8:
+        hit = stone(rng, low, high)
+        start = int(at * RATE)
+        sound[start:start + len(hit)] += (
+            hit * rng.uniform(0.15, 1) * (1 - at / 3.2))
+    return sound
+
+
+def crow(rng: np.random.Generator) -> np.ndarray:
+    """A crow some way off: one or two rough caws, never alike."""
+    notes = []
+    for _ in range(rng.integers(1, 3)):
+        t = clock(rng.uniform(0.25, 0.5))
+        x = t / t[-1]
+        pitch = rng.uniform(430, 560)
+        hertz = pitch * (0.9 + 0.2 * np.sin(np.pi * x ** 0.6))
+        caw = sum(tone(part * hertz) * np.exp(-((part * pitch - 1300) /
+                                                900) ** 2)
+                  for part in range(1, 7))
+        rough = 0.65 + 0.35 * np.sin(2 * np.pi * rng.uniform(55, 80) * t)
+        notes += [caw * rough * bump(len(t), 0.25) * rng.uniform(0.6, 1),
+                  np.zeros(int(rng.uniform(0.25, 0.9) * RATE))]
+    return np.concatenate(notes)
+
+
+def rubble(rng: np.random.Generator) -> np.ndarray:
+    """Ruined walls: pebbles that fall, and a loose board that knocks."""
+    loop = np.zeros(FRAMES)
+    for at in spread(rng, 19, 0.95):
+        add(loop, pebbles(rng, rng.integers(3, 12), 800, 2100), at,
+            rng.uniform(0.12, 0.5))
+    for at in spread(rng, 9, 0.95) + 2:
+        add(loop, tap(rng), at, rng.uniform(0.08, 0.25))
+    return loop
+
+
+def ruins() -> np.ndarray:
+    """Ruins by day: falling pebbles, a loose board, and a crow or two."""
+    rng = np.random.default_rng(771)
+    walls = rubble(rng)
+    for at, gain in ((8, 0.05), (26, 0.025), (43, 0.04), (57, 0.02)):
+        add(walls, crow(rng), at, gain)
+    return echo(walls, rng, decay=1.3, high=2600, wet=0.45)
+
+
+def ruins_night() -> np.ndarray:
+    """Ruins at night: falling pebbles, a loose board, and insects."""
+    rng = np.random.default_rng(1771)
+    walls = 0.6 * rubble(rng) + 0.4 * insects(rng, 15, 6)
+    return echo(walls, rng, decay=1.4, high=2600, wet=0.45)
+
+
+def trickle(rng: np.random.Generator, seconds: float, rate: float,
+            low: float, high: float) -> np.ndarray:
+    """Running water, heard as its bubbles: rate of them each second. It
+    swells and fades, and the bubbles never join into a hiss."""
+    sound = np.zeros(int((seconds + 0.3) * RATE))
+    for at in np.sort(rng.beta(1.6, 1.6, int(seconds * rate))) * seconds:
+        t = clock(rng.uniform(0.04, 0.13))
+        hertz = low * (high / low) ** rng.uniform() * (
+            1 + rng.uniform(0.1, 0.8) * t / t[-1])
+        start = int(at * RATE)
+        sound[start:start + len(t)] += (
+            tone(hertz) * bump(len(t), 0.1) *
+            np.exp(-t / rng.uniform(0.015, 0.045)) *
+            rng.uniform(0.15, 1) ** 1.5)
+    return sound
+
+
+def garden() -> np.ndarray:
+    """A walled garden: songbirds close by, sparrows on the wall, and a small
+    fountain that runs and rests."""
+    rng = np.random.default_rng(460)
+    beds = np.zeros(FRAMES)
+    for at in spread(rng, 12, 0.95):
+        add(beds, warble(rng, rng.uniform(2000, 2900)), at,
+            rng.uniform(0.12, 0.38))
+    for at in spread(rng, 17, 0.95) + 2:
+        add(beds, chirp(rng), at, rng.uniform(0.1, 0.35))
+    for at in spread(rng, 12, 0.8) + 3:
+        add(beds, trickle(rng, rng.uniform(2.5, 4.5), 12, 500, 1600), at,
+            rng.uniform(0.15, 0.32))
+    return echo(beds, rng, decay=0.5, high=3200, wet=0.25)
+
+
+def goat_bell(rng: np.random.Generator, hertz: float) -> np.ndarray:
+    """A goat that grazes: its small iron bell, now and then, as it moves."""
+    sound = np.zeros(int(5 * RATE))
+    at = 0.0
+    for _ in range(rng.integers(1, 5)):
+        t = clock(0.5)
+        struck = hertz * rng.uniform(0.97, 1.03)
+        clank = sum(gain * rng.uniform(0.5, 1) * np.exp(-t / last) * np.sin(
+            2 * np.pi * struck * ratio * t)
+            for ratio, gain, last in ((1, 1, 0.1), (1.52, 0.6, 0.07),
+                                      (2.26, 0.35, 0.04)))
+        start = int(at * RATE)
+        sound[start:start + len(t)] += (clank * bump(len(t), 0.012) *
+                                        rng.uniform(0.25, 1))
+        at += rng.uniform(0.15, 1.3)
+    return sound
+
+
+def scree(rng: np.random.Generator, count: int) -> np.ndarray:
+    """A mountainside: loose stones that slide, some of them large."""
+    loop = np.zeros(FRAMES)
+    for at in spread(rng, count, 0.95):
+        add(loop, pebbles(rng, rng.integers(5, 22), 450, 1500), at,
+            rng.uniform(0.15, 0.36))
+    return loop
+
+
+def mountain() -> np.ndarray:
+    """High rock: stones that slide, goats with bells far below, and a small
+    bird among the stones, with the echo of a valley."""
+    rng = np.random.default_rng(293)
+    slope = scree(rng, 17)
+    for at, goat in zip(spread(rng, 9, 0.95) + 2,
+                        (760, 930, 760, 760, 930, 760, 930, 930, 760)):
+        add(slope, goat_bell(rng, goat), at, rng.uniform(0.05, 0.16))
+    for at in spread(rng, 6, 0.95) + 4:
+        add(slope, chirp(rng), at, rng.uniform(0.04, 0.09))
+    return echo(slope, rng, decay=1.4, high=2600, wet=0.35)
+
+
+def mountain_night() -> np.ndarray:
+    """High rock at night: stones that slide, a few insects in the grass, and
+    a goat's bell when it turns over in its sleep."""
+    rng = np.random.default_rng(1293)
+    slope = 0.6 * scree(rng, 17) + 0.25 * insects(rng, 13, 4)
+    for at in (9, 26, 41, 58):
+        add(slope, goat_bell(rng, 760), at, rng.uniform(0.03, 0.07))
+    return echo(slope, rng, decay=2.4, high=2300, wet=0.5)
+
+
+def wave_in(rng: np.random.Generator) -> np.ndarray:
+    """A wave that comes up a beach and drains away: low, heavy bubbles that
+    gather, then small ones that thin out."""
+    seconds = rng.uniform(3.6, 5.5)
+    sound = np.zeros(int((seconds + 0.5) * RATE))
+    for at in np.sort(rng.beta(2, 2.8, rng.integers(70, 120))):
+        t = clock(rng.uniform(0.08, 0.24))
+        hertz = rng.uniform(140, 420) * (1 + 1.6 * at) * (
+            1 + rng.uniform(0.1, 0.6) * t / t[-1])
+        start = int(at * seconds * RATE)
+        sound[start:start + len(t)] += (
+            tone(hertz) * bump(len(t), 0.18) *
+            np.exp(-t / rng.uniform(0.04, 0.09)) * rng.uniform(0.2, 1))
+    return sound
+
+
+def shore() -> np.ndarray:
+    """The edge of the sea: slow waves, no two alike, small laps behind them,
+    and pebbles that the water rolls."""
+    rng = np.random.default_rng(577)
+    sea = np.zeros(FRAMES)
+    for at in spread(rng, 12, 0.55):
+        add(sea, wave_in(rng), at, rng.uniform(0.45, 1.0))
+    for at in spread(rng, 12, 0.95) + 3:
+        add(sea, lap(rng), at, rng.uniform(0.1, 0.35))
+    for at in spread(rng, 9, 0.95) + 4:
+        add(sea, pebbles(rng, rng.integers(3, 9), 700, 1500), at,
+            rng.uniform(0.05, 0.16))
+    return echo(sea, rng, decay=0.6, high=2200, wet=0.25)
+
+
+def stream() -> np.ndarray:
+    """A brook between stones: water that runs, gurgles and falls quiet
+    again, never in a steady rush."""
+    rng = np.random.default_rng(165)
+    bed = np.zeros(FRAMES)
+    for at in spread(rng, 13, 0.7):
+        add(bed, trickle(rng, rng.uniform(2.5, 5.0), rng.uniform(12, 22),
+                         330, 1300), at, rng.uniform(0.35, 1.0))
+    for at in spread(rng, 10, 0.95):  # deeper, where it drops into a pool
+        add(bed, trickle(rng, rng.uniform(0.8, 1.8), 9, 170, 420), at,
+            rng.uniform(0.3, 0.8))
+    return echo(bed, rng, decay=0.4, high=2200, wet=0.2)
+
+
+def knock(rng: np.random.Generator) -> np.ndarray:
+    """A hull that nudges a pile: one dull, soft bump."""
+    t = clock(0.4)
+    hertz = rng.uniform(95, 150)
+    return (np.sin(2 * np.pi * hertz * t) +
+            0.4 * np.sin(2 * np.pi * hertz * 2.3 * t)) * (
+        np.exp(-t / 0.07) * np.minimum(1, t / 0.015) *
+        np.minimum(1, (t[-1] - t) / 0.05))
+
+
+def dock() -> np.ndarray:
+    """A harbor: water against the piles, a hull that nudges them, and a rope
+    that taps a mast."""
+    rng = np.random.default_rng(35)
+    pier = np.zeros(FRAMES)
+    for at in spread(rng, 23, 0.9):
+        add(pier, lap(rng), at, rng.uniform(0.25, 0.8))
+    for at in spread(rng, 9, 0.95) + 3:
+        add(pier, tap(rng), at, rng.uniform(0.08, 0.28))
+    for at in spread(rng, 7, 0.95) + 5:
+        add(pier, knock(rng), at, rng.uniform(0.15, 0.4))
+    return echo(pier, rng, decay=0.6, high=1900, wet=0.25)
+
+
+def hammer(rng: np.random.Generator) -> np.ndarray:
+    """A smith far below: one to three strokes, at no steady pace, each
+    ringing at a pitch of its own."""
+    sound = np.zeros(int(6 * RATE))
+    at = 0.0
+    for _ in range(rng.integers(1, 4)):
+        t = clock(1.4)
+        base = rng.uniform(520, 840)
+        ring = sum(gain * np.exp(-t / last) * np.sin(
+            2 * np.pi * base * ratio * t + rng.uniform(0, 2 * np.pi))
+            for ratio, gain, last in ((1, 1, 0.3), (1.71, 0.5, 0.2),
+                                      (2.43, 0.25, 0.1)))
+        start = int(at * RATE)
+        sound[start:start + len(t)] += (ring * bump(len(t), 0.015) *
+                                        rng.uniform(0.3, 1))
+        at += rng.uniform(0.7, 2.2)
+    return sound
+
+
+def dwarven() -> np.ndarray:
+    """Halls under a mountain: a deep hum, a hammer far down with long
+    rests, chains, and the sparks of a forge."""
+    rng = np.random.default_rng(160)
+    low = hum(rng, ((55, 1.0), (82, 0.7), (110, 0.35)))
+    forge = 0.45 * torch(rng, 18)
+    halls = np.zeros(FRAMES)
+    for at in (4, 17, 27, 43, 54):
+        add(halls, hammer(rng), at, rng.uniform(0.045, 0.07))
+    for at in spread(rng, 9, 0.95) + 1:
+        add(halls, link(rng), at, rng.uniform(0.05, 0.1))
+    return 0.003 * low + forge + echo(halls, rng, decay=2.0, high=1500,
+                                      wet=0.6)
+
+
+def pick(rng: np.random.Generator) -> np.ndarray:
+    """A miner some tunnels away: one to three blows with rests of any
+    length, and the chips that fall after them."""
+    sound = np.zeros(int(8 * RATE))
+    at = 0.0
+    for _ in range(rng.integers(1, 4)):
+        t = clock(0.3)
+        hertz = rng.uniform(650, 1150)
+        blow = bump(len(t), 0.02) * np.exp(-t / rng.uniform(0.03, 0.06)) * (
+            np.sin(2 * np.pi * hertz * t) +
+            0.5 * np.sin(2 * np.pi * hertz * rng.uniform(1.4, 1.8) * t))
+        start = int(at * RATE)
+        sound[start:start + len(t)] += blow * rng.uniform(0.4, 1)
+        chips = pebbles(rng, rng.integers(1, 6), 900, 1900)
+        start += int(0.15 * RATE)
+        sound[start:start + len(chips)] += 0.3 * chips
+        at += rng.uniform(0.9, 2.3)
+    return sound
+
+
+def mine() -> np.ndarray:
+    """A mine: single drops of water, stones that come loose, and a few blows
+    of a pick, tunnels away."""
+    rng = np.random.default_rng(343)
+    low = hum(rng, ((78, 1.0), (117, 0.5)))
+    shaft = np.zeros(FRAMES)
+    for at in spread(rng, 17, 0.95):
+        add(shaft, drip(rng), at, rng.uniform(0.05, 0.09))
+    for at in spread(rng, 15, 0.95) + 2:
+        add(shaft, pebbles(rng, rng.integers(3, 8), 500, 1300), at,
+            rng.uniform(0.15, 0.4))
+    for at in (6, 21, 31, 49):
+        add(shaft, pick(rng), at, rng.uniform(0.035, 0.07))
+    return 0.0025 * low + echo(shaft, rng, decay=0.9, high=1600, wet=0.35)
+
+
+def gurgle(rng: np.random.Generator) -> np.ndarray:
+    """A pipe that empties: hollow bubbles that come faster, then stop."""
+    seconds = rng.uniform(1.2, 2.8)
+    sound = np.zeros(int((seconds + 0.6) * RATE))
+    for at in np.sort(rng.beta(2.5, 1.6, rng.integers(7, 18))) * seconds:
+        bubble = gloop(rng)
+        start = int(at * RATE)
+        sound[start:start + len(bubble)] += bubble * rng.uniform(0.2, 1)
+    return sound
+
+
+def sewer() -> np.ndarray:
+    """A sewer: drops that run along a pipe and fall, and a hollow gurgle
+    now and then."""
+    rng = np.random.default_rng(57)
+    pipe = np.zeros(FRAMES)
+    for at in spread(rng, 13, 0.9):
+        gain = rng.uniform(0.25, 0.9)
+        for late in np.cumsum(rng.uniform(0.09, 0.5, rng.integers(2, 9))):
+            add(pipe, drip(rng), at + late, gain * rng.uniform(0.2, 1))
+    for at in spread(rng, 8, 0.95) + 2:
+        add(pipe, gurgle(rng), at, rng.uniform(0.12, 0.35))
+    # A pipe rings at a few low notes of its own.
+    hollow = pipe + 1.2 * sum(filtered(pipe, band(hertz * 0.94, hertz * 1.06))
+                              for hertz in (310, 620, 940))
+    return echo(hollow, rng, decay=0.9, high=1400, wet=0.35)
+
+
 LOOPS: dict[str, Callable[[], np.ndarray]] = {
-    "cave": cave, "city": city, "crypt": crypt, "desert": desert,
-    "fire": fire, "forest": forest, "frost": frost, "hearth": hearth,
-    "plains": plains, "swamp": swamp, "trail": trail, "village": village,
-    "water": water,
+    "castle": castle, "cave": cave, "city": city, "crypt": crypt,
+    "desert": desert, "dock": dock, "dwarven": dwarven, "fire": fire,
+    "forest": forest, "frost": frost, "garden": garden, "hearth": hearth,
+    "mine": mine, "mountain": mountain, "plains": plains, "ruins": ruins,
+    "sewer": sewer, "shore": shore, "stream": stream, "swamp": swamp,
+    "trail": trail, "village": village, "water": water,
     "city-night": city_night, "desert-night": desert_night,
-    "forest-night": forest_night, "plains-night": plains_night,
+    "forest-night": forest_night, "mountain-night": mountain_night,
+    "plains-night": plains_night, "ruins-night": ruins_night,
     "swamp-night": swamp_night, "trail-night": trail_night,
     "village-night": village_night}
 

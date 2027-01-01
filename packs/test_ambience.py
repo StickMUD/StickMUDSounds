@@ -34,6 +34,31 @@ def level(samples: np.ndarray) -> np.ndarray:
     return 20 * np.log10(np.sqrt(np.mean(samples ** 2, axis=-1)) + 1e-9)
 
 
+def slides(loop: np.ndarray) -> list[str]:
+    """Each time the loudest pitch above 240 Hz holds for half a second and
+    moves by more than a semitone."""
+    size, step = 2048, RATE // 40
+    starts = np.arange(0, FRAMES - size, step)
+    spectra = np.abs(np.fft.rfft(
+        loop[starts[:, None] + np.arange(size)] * np.hanning(size)))
+    hertz = np.fft.rfftfreq(size, 1 / RATE)
+    spectra[:, (hertz < 240) | (hertz > 5000)] = 0
+    pitch, loud = hertz[spectra.argmax(1)], spectra.max(1)
+    heard = loud > 0.06 * np.percentile(loud, 99)
+    found, first = [], 0
+    for at in range(1, len(starts) + 1):
+        if (at < len(starts) and heard[at] and heard[at - 1] and
+                abs(pitch[at] - pitch[at - 1]) <=
+                max(25, 0.05 * pitch[at - 1])):
+            continue
+        held = pitch[first:at]
+        if (at - first) * step >= RATE / 2 and held.max() > 1.06 * held.min():
+            found.append(f"{first * step / RATE:.1f} s: "
+                         f"{held.min():.0f}-{held.max():.0f} Hz")
+        first = at
+    return found
+
+
 class Loops(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -47,12 +72,13 @@ class Loops(unittest.TestCase):
                 yield loop
 
     def test_every_place_has_its_loop(self):
-        places = {"cave", "city", "crypt", "desert", "fire", "forest",
-                  "frost", "hearth", "plains", "swamp", "trail", "village",
-                  "water"}
+        places = {"castle", "cave", "city", "crypt", "desert", "dock",
+                  "dwarven", "fire", "forest", "frost", "garden", "hearth",
+                  "mine", "mountain", "plains", "ruins", "sewer", "shore",
+                  "stream", "swamp", "trail", "village", "water"}
         places |= {f"{name}-night" for name in (
-            "city", "desert", "forest", "plains", "swamp", "trail",
-            "village")}
+            "city", "desert", "forest", "mountain", "plains", "ruins",
+            "swamp", "trail", "village")}
         self.assertEqual(set(make_ambience.LOOPS), places)
         self.assertEqual({file.name for file in make_ambience.OUT.iterdir()},
                          {f"{name}.mp3" for name in places})
@@ -98,6 +124,18 @@ class Loops(unittest.TestCase):
                             .reshape(-1, RATE // 10))
             floor = np.percentile(windows, 10)
             self.assertLess(floor, np.percentile(windows, 95) - 30)
+
+    def test_nothing_wails(self):
+        # A tone that is held and slides, such as a creaking beam, wails when
+        # it comes back every few seconds. In these loops it's a bird, a frog,
+        # an owl, a drop or a howl, which the owner heard and approved.
+        approved = {"cave", "city", "desert", "fire", "forest", "plains",
+                    "swamp", "trail", "village", "desert-night",
+                    "forest-night", "plains-night", "swamp-night",
+                    "trail-night", "village-night"}
+        for name in set(self.loops) - approved:
+            with self.subTest(name):
+                self.assertEqual(slides(self.loops[name]), [])
 
     def test_no_long_silence(self):
         # A long gap sounds as if the loop had stopped.

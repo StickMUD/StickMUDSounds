@@ -4,6 +4,15 @@ This site hosts the sound files for StickMUD, many of which are 10 minute ambien
 
 The short sound effects in `sounds/combat`, `comm`, `event`, `fishing`, `status`, `ui` and `world` were made for StickMUD. They are free to use and share.
 
+The loops in `sounds/ambience` play in the background of a place, and some places have another one for the night. They were made for StickMUD too, and are free to use and share. A script makes them, with Python 3, numpy and ffmpeg:
+
+```
+python3 packs/make_ambience.py
+python3 -m unittest packs.test_ambience
+```
+
+Name one or more loops, such as `forest`, to make only those. The rules for a new loop are at the top of the script.
+
 ## Soundpacks
 
 Some clients can't download sounds, so their players install a soundpack: one zip file with every effect and the rules that play them. The packs are on the [releases page](https://github.com/StickMUD/StickMUDSounds/releases/latest).
