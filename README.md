@@ -17,7 +17,7 @@ Name one or more loops, such as `forest`, to make only those. The rules for a ne
 
 `videos/` holds the tutorial videos, a picture for each, and `videos.json`, which lists them. The [web client](https://github.com/StickMUD/StickMUDWebClient) reads the list as it is here, so a video shows up there once it is merged. The website and the game carry a copy, and get it with their next release.
 
-To add a video, or a new cut of one, run this with Python 3 and ffmpeg:
+To add a video, or a new cut of one, run this with Python 3, ffmpeg and pytest:
 
 ```
 python3 videos/add.py --id the-way-home --series new-players \

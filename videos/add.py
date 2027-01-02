@@ -10,6 +10,8 @@ browsers and GitHub keep the old one. The old file stays: remove it once no
 reader's copy of the list names it. This needs ffmpeg.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import re
@@ -58,6 +60,15 @@ def main():
         sys.exit(f"{args.id} is not an id: use lower-case letters and hyphens")
     if args.series not in {series["id"] for series in data["series"]}:
         sys.exit(f"videos.json has no series {args.series}")
+    seconds = round(check.seconds_of(args.video))
+    if not seconds:
+        sys.exit(f"{args.video} is not a video that ffprobe can read")
+    captions = args.captions.read_text(encoding="utf-8")
+    lines = transcript(captions)
+    if not lines or len(lines) != captions.count("-->"):
+        sys.exit(f"{args.captions} has captions this can't read: each needs a "
+                 "time such as 00:01:02,500, its words below it, and an empty "
+                 "line after it")
 
     # A deleted cut's name may still be in someone's cache.
     names = [path.name for path in args.folder.iterdir()] + \
@@ -73,9 +84,9 @@ def main():
     entry = {
         "id": args.id, "series": args.series, "title": args.title,
         "summary": args.summary,
-        "seconds": round(check.seconds_of(args.folder / video)),
+        "seconds": seconds,
         "file": video, "poster": poster,
-        "transcript": transcript(args.captions.read_text(encoding="utf-8")),
+        "transcript": lines,
     }
     for place, old in enumerate(data["videos"]):
         if old["id"] == args.id:

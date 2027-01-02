@@ -6,6 +6,8 @@
 It prints each problem, and exits 1 if there are any. It needs ffprobe.
 """
 
+from __future__ import annotations
+
 import json
 import re
 import subprocess
@@ -44,6 +46,11 @@ def transcript_problem(lines) -> str | None:
     return None
 
 
+def no_number(name: str):
+    # Python reads NaN and Infinity. A browser refuses the whole file.
+    raise ValueError(f"videos.json holds {name}, which is not JSON")
+
+
 def video_problems(folder: Path, video: dict, series: set) -> list[str]:
     found = []
     for field in "title", "summary":
@@ -53,24 +60,43 @@ def video_problems(folder: Path, video: dict, series: set) -> list[str]:
         found.append("has an id with more than lower-case letters and hyphens")
     if video.get("series") not in series:
         found.append(f"is in an unknown series, {video.get('series')}")
+    # A Mac finds a file whose name has other capitals. GitHub doesn't.
+    files = {path.name for path in folder.iterdir()}
     for field in "file", "poster":
         name = str(video.get(field))
         if not FILE.fullmatch(name):
             found.append(f"has a {field} name that no reader takes: {name}")
-        elif not (folder / name).is_file():
+        elif name not in files:
             found.append(f"has no {field} here: {name}")
         elif field == "file":
             length, listed = seconds_of(folder / name), video.get("seconds")
-            if type(listed) is not int or abs(length - listed) > 1:
+            if not length:
+                found.append(f"has a file that ffprobe can't read: {name}")
+            elif type(listed) is not int or listed < 1 or \
+                    abs(length - listed) > 1:
                 found.append(f"lasts {length:.1f} seconds, not {listed}")
-    problem = transcript_problem(video.get("transcript"))
-    return found + ([problem] if problem else [])
+    lines = video.get("transcript")
+    problem = transcript_problem(lines)
+    if problem:
+        found.append(problem)
+    elif type(video.get("seconds")) is int and \
+            lines[-1]["at"] > video["seconds"] + 1:
+        found.append("has a transcript longer than the video")
+    return found
 
 
 def problems(folder: Path) -> list[str]:
-    data = json.loads((folder / "videos.json").read_text(encoding="utf-8"))
+    try:
+        data = json.loads((folder / "videos.json").read_text(encoding="utf-8"),
+                          parse_constant=no_number)
+    except ValueError as error:
+        return [str(error)]
     series = {entry["id"] for entry in data["series"]}
     found, seen = [], set()
+    for entry in data["series"]:
+        if not ID.fullmatch(entry["id"]) or not is_text(entry.get("title")):
+            found.append(f"The series {entry['id']} needs a title, and an id "
+                         "of lower-case letters and hyphens")
     for video in data["videos"]:
         name = video.get("id")
         if name in seen:

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import add as adder
 import check
 
 HERE = Path(__file__).resolve().parent
@@ -48,10 +49,10 @@ def folder(tmp_path, sources):
     return tmp_path
 
 
-def write(folder, *videos):
+def write(folder, *videos, **series):
     (folder / "videos.json").write_text(json.dumps({
         "version": 1,
-        "series": [{"id": "new-players", "title": "New players"}],
+        "series": [{"id": "new-players", "title": "New players", **series}],
         "videos": list(videos)}))
 
 
@@ -89,6 +90,8 @@ def test_a_good_list_has_no_problems(folder):
     {"file": "../a-clip-1.mp4"},
     {"transcript": [{"at": 0.5, "text": "b"}, {"at": 0.1, "text": "a"}]},
     {"transcript": [{"at": 0.5, "text": ""}]},
+    {"transcript": []},
+    {"transcript": [{"at": 50.5, "text": "From another video."}]},
 ], ids=str)
 def test_problems_are_named(folder, changes):
     video = entry(**changes)
@@ -96,6 +99,30 @@ def test_problems_are_named(folder, changes):
     found = check.problems(folder)
     assert len(found) == 1, found
     assert video["id"] in found[0]
+
+
+@pytest.mark.parametrize("changes", [
+    {"seconds": 0},
+    {"file": "A-Clip-1.mp4"},
+    {"transcript": [{"at": float("nan"), "text": "a"}]},
+], ids=str)
+def test_what_a_reader_refuses_is_a_problem(folder, changes):
+    write(folder, entry(**changes))
+    assert check.problems(folder)
+
+
+def test_a_file_that_is_no_video_is_a_problem(folder):
+    (folder / "a-clip-1.mp4").write_bytes(b"no video")
+    write(folder, entry(seconds=0))
+    assert check.problems(folder)
+
+
+@pytest.mark.parametrize("changes", [{"id": "season-2"}, {"title": ""}],
+                         ids=str)
+def test_a_series_that_a_reader_drops_is_a_problem(folder, changes):
+    write(folder, entry(series=changes.get("id", "new-players")), **changes)
+    found = check.problems(folder)
+    assert len(found) == 1 and "series" in found[0], found
 
 
 def test_a_repeated_id_is_a_problem(folder):
@@ -131,6 +158,46 @@ def test_add_never_takes_the_name_of_a_deleted_cut(folder, sources):
     result = add(folder, sources)
     assert result.returncode == 0, result.stderr
     assert listed(folder)[0]["file"] == "a-clip-3.mp4"
+
+
+def test_add_refuses_a_file_that_is_no_video(folder, sources):
+    write(folder, entry())
+    (sources / "broken.mp4").write_bytes(b"no video")
+    result = add(folder, sources, video=sources / "broken.mp4")
+    assert result.returncode != 0 and "broken.mp4" in result.stderr
+    assert listed(folder) == [entry()]
+    assert not (folder / "a-clip-2.mp4").exists()
+
+
+@pytest.mark.parametrize("captions", [
+    "1\n00:00:00 --> 00:00:01\nNo milliseconds.\n",
+    "1\n00:00:00,100 --> 00:00:00,400\n\nA line too low.\n",
+    "1\n00:00:00,100 --> 00:00:00,400\nOne.\n"
+    "2\n00:00:00,500 --> 00:00:00,900\nTwo.\n",
+    "Words alone.\n",
+], ids=["no milliseconds", "a gap", "no gap", "no times"])
+def test_add_refuses_captions_it_would_lose(folder, sources, captions):
+    write(folder, entry())
+    bad = sources / "bad.srt"
+    bad.write_text(captions)
+    result = add(folder, sources, captions=bad)
+    assert result.returncode != 0 and "bad.srt" in result.stderr
+    assert listed(folder) == [entry()]
+    assert not (folder / "a-clip-2.mp4").exists()
+
+
+def test_a_caption_can_start_after_an_hour():
+    assert adder.transcript(
+        "1\n01:01:01,500 --> 01:01:02,000\nLate.\n") == [
+            {"at": 3661.5, "text": "Late."}]
+
+
+def test_the_check_says_whether_it_found_a_problem(folder):
+    script = folder / "check.py"
+    script.write_text(Path(check.__file__).read_text())
+    for video, code in (entry(), 0), (entry(title=""), 1):
+        write(folder, video)
+        assert subprocess.run([sys.executable, script]).returncode == code
 
 
 def test_add_refuses_an_unknown_series(folder, sources):
