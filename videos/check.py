@@ -19,12 +19,14 @@ FILE = re.compile(r"[A-Za-z0-9-][A-Za-z0-9.-]*")
 
 
 def seconds_of(path: Path) -> float:
+    """How long a video is. 0 when it can't be read, or is sound alone."""
     found = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+         "stream=codec_type:format=duration", "-of", "default=nw=1:nk=1",
+         str(path)], capture_output=True, text=True).stdout.split()
     try:
-        return float(found.stdout)
-    except ValueError:
+        return float(found[1]) if found[:1] == ["video"] else 0
+    except (IndexError, ValueError):
         return 0
 
 
@@ -38,7 +40,7 @@ def transcript_problem(lines) -> str | None:
     last = 0
     for line in lines:
         if not isinstance(line, dict) or not is_text(line.get("text")) or \
-                not isinstance(line.get("at"), (int, float)):
+                type(line.get("at")) not in (int, float):
             return "has a transcript line without a time or words"
         if line["at"] < last:
             return f"goes back in time at {line['at']} in its transcript"
@@ -85,12 +87,18 @@ def video_problems(folder: Path, video: dict, series: set) -> list[str]:
     return found
 
 
-def problems(folder: Path) -> list[str]:
-    try:
-        data = json.loads((folder / "videos.json").read_text(encoding="utf-8"),
-                          parse_constant=no_number)
-    except ValueError as error:
-        return [str(error)]
+def read(folder: Path) -> dict:
+    return json.loads((folder / "videos.json").read_text(encoding="utf-8"),
+                      parse_constant=no_number)
+
+
+def problems(folder: Path, data: dict | None = None) -> list[str]:
+    """What is wrong with a list, or with the one in the folder."""
+    if data is None:
+        try:
+            data = read(folder)
+        except ValueError as error:
+            return [str(error)]
     series = {entry["id"] for entry in data["series"]}
     found, seen = [], set()
     for entry in data["series"]:

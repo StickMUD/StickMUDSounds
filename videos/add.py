@@ -54,8 +54,10 @@ def main():
                         default=Path(__file__).resolve().parent)
     args = parser.parse_args()
 
-    path = args.folder / "videos.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = check.read(args.folder)
+    except ValueError as error:
+        sys.exit(str(error))
     if not check.ID.fullmatch(args.id):
         sys.exit(f"{args.id} is not an id: use lower-case letters and hyphens")
     if args.series not in {series["id"] for series in data["series"]}:
@@ -94,14 +96,17 @@ def main():
             break
     else:
         data["videos"].append(entry)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
-                    encoding="utf-8")
 
-    found = [problem for problem in check.problems(args.folder)
+    # Another video's problem is no reason to refuse this one.
+    found = [problem for problem in check.problems(args.folder, data)
              if problem.startswith(args.id + " ")]
-    for problem in found:
-        print(problem, file=sys.stderr)
-    sys.exit(1 if found else 0)
+    if found:
+        (args.folder / video).unlink()
+        (args.folder / poster).unlink()
+        sys.exit("\n".join(found))
+    (args.folder / "videos.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8")
 
 
 if __name__ == "__main__":

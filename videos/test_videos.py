@@ -91,6 +91,7 @@ def test_a_good_list_has_no_problems(folder):
     {"transcript": [{"at": 0.5, "text": "b"}, {"at": 0.1, "text": "a"}]},
     {"transcript": [{"at": 0.5, "text": ""}]},
     {"transcript": []},
+    {"transcript": [{"at": True, "text": "a"}]},
     {"transcript": [{"at": 50.5, "text": "From another video."}]},
 ], ids=str)
 def test_problems_are_named(folder, changes):
@@ -158,6 +159,34 @@ def test_add_never_takes_the_name_of_a_deleted_cut(folder, sources):
     result = add(folder, sources)
     assert result.returncode == 0, result.stderr
     assert listed(folder)[0]["file"] == "a-clip-3.mp4"
+
+
+def test_add_refuses_sound_alone(folder, sources):
+    write(folder, entry())
+    ffmpeg("-f", "lavfi", "-i", "sine", "-t", "1", sources / "sound.mp4")
+    result = add(folder, sources, video=sources / "sound.mp4")
+    assert result.returncode != 0 and "sound.mp4" in result.stderr
+    assert listed(folder) == [entry()]
+
+
+def test_a_refused_entry_leaves_all_as_it_was(folder, sources):
+    write(folder, entry())
+    late = sources / "late.srt"
+    late.write_text("1\n00:00:10,000 --> 00:00:11,000\nToo late.\n")
+    result = add(folder, sources, captions=late)
+    assert result.returncode != 0 and "longer than the video" in result.stderr
+    assert listed(folder) == [entry()]
+    assert sorted(path.name for path in folder.iterdir()) == [
+        "a-clip-1.jpg", "a-clip-1.mp4", "videos.json"]
+
+
+def test_add_refuses_a_list_that_a_browser_can_not_read(folder, sources):
+    write(folder, entry(id="other",
+                        transcript=[{"at": float("nan"), "text": "a"}]))
+    before = (folder / "videos.json").read_text()
+    result = add(folder, sources)
+    assert result.returncode != 0 and "NaN" in result.stderr
+    assert (folder / "videos.json").read_text() == before
 
 
 def test_add_refuses_a_file_that_is_no_video(folder, sources):
