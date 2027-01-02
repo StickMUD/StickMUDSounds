@@ -15,7 +15,7 @@ Name one or more loops, such as `forest`, to make only those. The rules for a ne
 
 ## Soundpacks
 
-Some clients can't download sounds, so their players install a soundpack: one zip file with every effect and the rules that play them. The packs are on the [releases page](https://github.com/StickMUD/StickMUDSounds/releases/latest).
+Some clients can't download sounds, so their players install a soundpack: one zip file with every effect, a background loop for each kind of place, and the rules that play them. The packs are on the [releases page](https://github.com/StickMUD/StickMUDSounds/releases/latest).
 
 * **VIPMud**: `StickMUD-VIPMud-<number>.zip`
 * **MUSHclient**: `StickMUD-MUSHclient-<number>.zip`
@@ -33,11 +33,13 @@ python3 packs/build.py 1
 
 The number is the pack's own, one higher for each release. Both zip files go to `dist/`. Attach them to a release tagged `pack-<number>`.
 
-### Adding a sound effect
+The VIPMud pack holds each background loop three times in a row, because VIPMud is silent for a moment whenever a file starts over.
+
+### Adding a sound effect or a loop
 
 VIPMud shows an error box for a sound file it can't find, so the order matters:
 
-1. Add the MP3 to its folder here, and merge it. Update the count in `packs/test_packs.py`.
+1. Add the MP3 to its folder here, and merge it. Update the count in `packs/test_packs.py`, and for a loop also the list in `packs/make_ambience.py`.
 2. Build and release the next pack.
 3. In StickMUD, add the event and list its file with the new pack's number.
 

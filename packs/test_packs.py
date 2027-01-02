@@ -5,6 +5,7 @@
 They need ffmpeg and lua5.1.
 """
 
+import io
 import json
 import subprocess
 import tempfile
@@ -12,6 +13,7 @@ import unittest
 import wave
 import xml.etree.ElementTree as ElementTree
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from packs import build
@@ -39,6 +41,16 @@ class Effects(unittest.TestCase):
             [name for name in build.effects(SOUNDS) if "/" not in name], [])
 
 
+class Loops(unittest.TestCase):
+    def test_every_loop_is_found(self):
+        names = build.loops(SOUNDS)
+        self.assertEqual(len(names), 32)
+        self.assertIn("ambience/forest-night.mp3", names)
+
+    def test_a_loop_is_not_an_effect(self):
+        self.assertFalse(set(build.loops(SOUNDS)) & set(build.effects(SOUNDS)))
+
+
 class Wav(Scratch):
     def test_wav_has_only_the_blocks_vipmud_plays(self):
         wav = self.tmp / "tell.wav"
@@ -58,14 +70,16 @@ class Wav(Scratch):
 
 
 class Packs(unittest.TestCase):
-    """What the two zip files hold. Built once, as pack 7."""
+    """What the two zip files hold, as pack 7. Built twice, to compare."""
 
     @classmethod
     def setUpClass(cls):
         scratch = tempfile.TemporaryDirectory()
         cls.addClassCleanup(scratch.cleanup)
         cls.out = Path(scratch.name)
-        cls.paths = build.build(7, cls.out / "one")
+        with ThreadPoolExecutor(2) as pool:
+            cls.paths, cls.again = pool.map(
+                build.build, (7, 7), (cls.out / "one", cls.out / "two"))
         cls.vipmud, cls.mushclient = [
             {entry: archive.read(entry) for entry in archive.namelist()}
             for archive in map(zipfile.ZipFile, cls.paths)]
@@ -75,9 +89,8 @@ class Packs(unittest.TestCase):
                          ["StickMUD-VIPMud-7.zip", "StickMUD-MUSHclient-7.zip"])
 
     def test_two_builds_are_the_same(self):
-        again = build.build(7, self.out / "two")
         self.assertEqual([path.read_bytes() for path in self.paths],
-                         [path.read_bytes() for path in again])
+                         [path.read_bytes() for path in self.again])
 
     def test_text_files_suit_windows(self):
         for files in (self.vipmud, self.mushclient):
@@ -89,20 +102,54 @@ class Packs(unittest.TestCase):
                     self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
                     self.assertNotIn(b"@PACK@", data)
 
-    def test_mushclient_has_every_effect_as_a_wav(self):
+    def test_mushclient_has_every_sound_as_a_wav(self):
         self.assertEqual(
             sorted(name for name in self.mushclient if "/sounds/" in name),
-            [f"StickMUD/sounds/{name[:-4]}.wav"
-             for name in build.effects(SOUNDS)])
+            sorted(f"StickMUD/sounds/{name[:-4]}.wav" for name in
+                   build.effects(SOUNDS) + build.loops(SOUNDS)))
 
-    def test_vipmud_has_both_files_for_every_effect(self):
+    def test_mushclient_loops_are_as_they_were_made(self):
+        # They join their own start, so a fade would be heard as a gap.
+        for name in build.loops(SOUNDS):
+            data = self.mushclient[f"StickMUD/sounds/{name[:-4]}.wav"]
+            with self.subTest(name), wave.open(io.BytesIO(data)) as sound:
+                self.assertEqual(
+                    (sound.getnchannels(), sound.getframerate(),
+                     sound.getnframes()), (1, 22050, 64 * 22050))
+        path = self.out / "forest.wav"
+        build.to_wav(SOUNDS / "ambience/forest.mp3", path)
+        self.assertEqual(
+            self.mushclient["StickMUD/sounds/ambience/forest.wav"],
+            path.read_bytes())
+
+    def test_vipmud_loops_are_long_and_fade(self):
+        # VIPMud is silent for a moment each time a file starts over.
+        for name in build.loops(SOUNDS):
+            mp3, wav = self.out / "long.mp3", self.out / "long.wav"
+            mp3.write_bytes(self.vipmud[f"sounds/{name}"])
+            build.to_wav(mp3, wav)
+            with self.subTest(name), wave.open(str(wav)) as sound:
+                seconds = sound.getnframes() / 22050
+                self.assertTrue(191 < seconds < 193, seconds)
+                data = memoryview(
+                    sound.readframes(sound.getnframes())).cast("h")
+                edge = 22050 // 20
+                ends = max(map(abs, [*data[:edge], *data[-edge:]]))
+                self.assertLess(ends, max(map(abs, data[::7])) / 8)
+
+    def test_the_packs_are_not_too_big(self):
+        for path in self.paths:
+            self.assertLess(path.stat().st_size, 55_000_000, path.name)
+
+    def test_vipmud_has_every_sound_and_both_files_for_effects(self):
         # VIPMud's own MSP plays tell.mp3.wav for "tell.mp3", and only when
         # tell.mp3 is there too. The script plays tell.mp3.
         names = build.effects(SOUNDS)
         self.assertEqual(
             sorted(name for name in self.vipmud if name.startswith("sounds/")),
             sorted([f"sounds/{name}" for name in names] +
-                   [f"sounds/{name}.wav" for name in names]))
+                   [f"sounds/{name}.wav" for name in names] +
+                   [f"sounds/{name}" for name in build.loops(SOUNDS)]))
         for name in names:
             self.assertEqual(self.vipmud[f"sounds/{name}"],
                              (SOUNDS / name).read_bytes(), name)
