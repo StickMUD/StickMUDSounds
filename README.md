@@ -54,7 +54,7 @@ The VIPMud pack holds each background loop three times in a row, because VIPMud 
 
 VIPMud shows an error box for a sound file it can't find, so the order matters:
 
-1. Add the MP3 to its folder here, and merge it. Update the count in `packs/test_packs.py`, and for a loop also the list in `packs/make_ambience.py`.
+1. Add the MP3 to its folder here, and update the count in `packs/test_packs.py`. Don't add a loop's MP3 by hand: write the loop in `packs/make_ambience.py`, add its name to the list in `packs/test_ambience.py`, and run `python3 packs/make_ambience.py <name>`, which makes the file. Both this and `python3 -m unittest packs.test_ambience` need numpy. When the tests pass, merge it.
 2. Build and release the next pack.
 3. In StickMUD, add the event and list its file with the new pack's number.
 

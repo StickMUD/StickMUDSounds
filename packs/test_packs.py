@@ -5,6 +5,7 @@
 They need ffmpeg and lua5.1.
 """
 
+import filecmp
 import io
 import json
 import subprocess
@@ -89,8 +90,9 @@ class Packs(unittest.TestCase):
                          ["StickMUD-VIPMud-7.zip", "StickMUD-MUSHclient-7.zip"])
 
     def test_two_builds_are_the_same(self):
-        self.assertEqual([path.read_bytes() for path in self.paths],
-                         [path.read_bytes() for path in self.again])
+        for one, two in zip(self.paths, self.again, strict=True):
+            with self.subTest(one.name):
+                self.assertTrue(filecmp.cmp(one, two, shallow=False))
 
     def test_text_files_suit_windows(self):
         for files in (self.vipmud, self.mushclient):
