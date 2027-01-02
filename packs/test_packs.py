@@ -136,6 +136,14 @@ class Packs(unittest.TestCase):
                 edge = 22050 // 20
                 ends = max(map(abs, [*data[:edge], *data[-edge:]]))
                 self.assertLess(ends, max(map(abs, data[::7])) / 8)
+                # The same 64 seconds three times, apart from the fades
+                minute = 64 * 22050
+                first = data[2 * 22050:62 * 22050:97]
+                for again in (1, 2):
+                    other = data[again * minute + 2 * 22050:
+                                 again * minute + 62 * 22050:97]
+                    apart = sum(abs(a - b) for a, b in zip(first, other))
+                    self.assertLess(apart, sum(map(abs, first)) / 4, again)
 
     def test_the_packs_are_not_too_big(self):
         for path in self.paths:
@@ -177,12 +185,14 @@ class Packs(unittest.TestCase):
         rule = "#alias {OnDisconnect} {#pc %MP3Loop stop}"
         self.assertIn(rule.encode(), self.vipmud["StickMUD/StickMUD.set"])
         self.assertNotIn(b"OnDisconnect", self.vipmud["StickMUD/sounds.set"])
-        # They are told of it where they add the #load line and at an update.
+        # They get it where they add the #load line, and at an update.
         readme = self.vipmud["StickMUD soundpack readme.txt"].decode()
-        self.assertEqual(readme.count(rule), 1)
-        update = readme[readme.index("When a new pack comes out"):
-                        readme.index("If something is wrong")]
-        self.assertIn("lost connection", " ".join(update.split()))
+        for start, end in (("Before you install", "How to install"),
+                           ("When a new pack comes out",
+                            "If something is wrong")):
+            with self.subTest(start):
+                part = readme[readme.index(start):readme.index(end)]
+                self.assertIn(f"\n{rule}", part.replace("\r", ""))
 
     def test_the_readme_files_say_the_steps(self):
         vipmud = self.vipmud["StickMUD soundpack readme.txt"].decode()
@@ -301,9 +311,12 @@ class MushclientPlugin(unittest.TestCase):
 
     def test_ambience_plays_in_its_own_buffer(self):
         for name in ("forest", "forest-night"):
-            [call] = self.played(f"!!AMBIENCE(Play ambience/{name}.mp3 V=100)")
+            # MUSHclient keeps the old sound when it can't open the new file,
+            # and the loop of the last place would be wrong here.
             self.assertEqual(
-                call, f"PlaySound|10|{FOLDER}ambience\\{name}.wav|true|0|0")
+                self.played(f"!!AMBIENCE(Play ambience/{name}.mp3 V=100)"),
+                ["StopSound|10",
+                 f"PlaySound|10|{FOLDER}ambience\\{name}.wav|true|0|0"])
 
     def test_ambience_volume(self):
         [call] = self.played("!!AMBIENCE(Volume V=50)")
@@ -332,8 +345,19 @@ class MushclientPlugin(unittest.TestCase):
         calls = self.line("!!AMBIENCE(Volume V=50)", result=30004)
         self.assertEqual(len(calls), 1)
 
-    def test_a_lost_connection_stops_it(self):
-        for when in ("OnPluginDisconnect", "OnPluginClose"):
+    def test_tags_after_an_ambience_tag_count_too(self):
+        self.assertEqual(
+            self.played("!!AMBIENCE(Off)!!SOUND(ui/bell.mp3) "
+                        "!!AMBIENCE(Play ambience/cave.mp3 V=100)")[:4],
+            ["StopSound|10", f"PlaySound|0|{FOLDER}ui\\bell.wav|false|0|0",
+             "StopSound|10",
+             f"PlaySound|10|{FOLDER}ambience\\cave.wav|true|0|0"])
+
+    # MUSHclient doesn't call a plugin that is turned off, so a lost
+    # connection couldn't stop it later.
+    def test_it_stops_with_the_connection_and_the_plugin(self):
+        for when in ("OnPluginDisconnect", "OnPluginDisable",
+                     "OnPluginClose"):
             self.assertEqual(self.lua(
                 f"{when}()\nprint(table.concat(calls, '\\n'))"),
                 ["StopSound|10"], when)

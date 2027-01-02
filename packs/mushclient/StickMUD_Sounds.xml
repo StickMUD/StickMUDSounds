@@ -116,6 +116,8 @@ local function ambience(body)
   if body == "Off" then
     StopSound(AMBIENCE)
   elseif path and volume > 0 then
+    -- If the file is missing, the last place's sound would play on
+    StopSound(AMBIENCE)
     play_file(AMBIENCE, path, true, volume)
   elseif body:match("^Volume%s") and volume > 0 then
     -- No file means a new volume for what plays
@@ -124,6 +126,10 @@ local function ambience(body)
 end
 
 function OnPluginDisconnect()
+  StopSound(AMBIENCE)
+end
+
+function OnPluginDisable()
   StopSound(AMBIENCE)
 end
 

@@ -15,9 +15,16 @@ Before you install
 
 Do you already have your own rules for StickMUD, in the file StickMUD.set?
 Then keep your file. When you unzip the pack and Windows asks to replace
-StickMUD.set, say no. Add this line to your file instead:
+StickMUD.set, say no. Add these two lines to your file instead:
 
 #load StickMUD\sounds.set
+#alias {OnDisconnect} {#pc %MP3Loop stop}
+
+The first line loads the pack. The second stops the background sound when the
+connection ends. Without it, the sound plays on until you sign in again or
+close VIPMud. If you already have an OnDisconnect alias, don't add the second
+line. Put a semicolon and #pc %MP3Loop stop at the end of your alias's
+commands.
 
 
 How to install
@@ -56,33 +63,27 @@ The background sound goes on for as long as you stay. About every three
 minutes it fades out and starts over.
 
 
-The background sound and a lost connection
-
-When the connection ends, this line stops the background sound:
-
-#alias {OnDisconnect} {#pc %MP3Loop stop}
-
-A new StickMUD.set from this pack has it. If you keep your own StickMUD.set,
-add the line to it. If you already have an OnDisconnect alias, keep it, and
-put a semicolon and #pc %MP3Loop stop at the end of its commands. Without the
-line, the sound plays on until you sign in again or close VIPMud.
-
-
 When a new pack comes out
 
 The game tells you when there is a new pack. Get it at:
 
 https://github.com/StickMUD/StickMUDSounds/releases/latest
 
-1. Unzip it into a new folder, not into the "VIP Mud" folder.
-2. Copy its folder "sounds" into the "VIP Mud" folder, and let it replace
+1. Close VIPMud.
+2. Unzip the new pack into a new folder, not into the "VIP Mud" folder.
+3. Copy its folder "sounds" into the "VIP Mud" folder, and let it replace
    the files there.
-3. Copy only the file sounds.set from its folder "StickMUD" into the folder
+4. Copy only the file sounds.set from its folder "StickMUD" into the folder
    "StickMUD" in "VIP Mud", and let it replace the old one. Keep your own
    StickMUD.set, because your rules may be in it.
-4. Does your StickMUD.set come from soundpack 1? Then add the line for a lost
-   connection to it, as told above.
-5. Connect. The game says that it found the new pack.
+5. Look for the word OnDisconnect in your StickMUD.set. Soundpack 1 didn't
+   have it. If it isn't there, add this line:
+
+#alias {OnDisconnect} {#pc %MP3Loop stop}
+
+   It stops the background sound when the connection ends. If your own alias
+   is there, "Before you install" above says what to add to it.
+6. Start VIPMud and connect. The game says that it found the new pack.
 
 
 If something is wrong
