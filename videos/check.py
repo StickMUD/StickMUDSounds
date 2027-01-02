@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Checks videos.json, which the web client, the website and the game read.
+
+  python3 videos/check.py
+
+It prints each problem, and exits 1 if there are any. It needs ffprobe.
+"""
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ID = re.compile(r"[a-z]+(-[a-z]+)*")
+FILE = re.compile(r"[A-Za-z0-9-][A-Za-z0-9.-]*")
+
+
+def seconds_of(path: Path) -> float:
+    found = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    try:
+        return float(found.stdout)
+    except ValueError:
+        return 0
+
+
+def is_text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def transcript_problem(lines) -> str | None:
+    if not isinstance(lines, list) or not lines:
+        return "has no transcript"
+    last = 0
+    for line in lines:
+        if not isinstance(line, dict) or not is_text(line.get("text")) or \
+                not isinstance(line.get("at"), (int, float)):
+            return "has a transcript line without a time or words"
+        if line["at"] < last:
+            return f"goes back in time at {line['at']} in its transcript"
+        last = line["at"]
+    return None
+
+
+def video_problems(folder: Path, video: dict, series: set) -> list[str]:
+    found = []
+    for field in "title", "summary":
+        if not is_text(video.get(field)):
+            found.append(f"has no {field}")
+    if not ID.fullmatch(str(video.get("id"))):
+        found.append("has an id with more than lower-case letters and hyphens")
+    if video.get("series") not in series:
+        found.append(f"is in an unknown series, {video.get('series')}")
+    for field in "file", "poster":
+        name = str(video.get(field))
+        if not FILE.fullmatch(name):
+            found.append(f"has a {field} name that no reader takes: {name}")
+        elif not (folder / name).is_file():
+            found.append(f"has no {field} here: {name}")
+        elif field == "file":
+            length, listed = seconds_of(folder / name), video.get("seconds")
+            if type(listed) is not int or abs(length - listed) > 1:
+                found.append(f"lasts {length:.1f} seconds, not {listed}")
+    problem = transcript_problem(video.get("transcript"))
+    return found + ([problem] if problem else [])
+
+
+def problems(folder: Path) -> list[str]:
+    data = json.loads((folder / "videos.json").read_text(encoding="utf-8"))
+    series = {entry["id"] for entry in data["series"]}
+    found, seen = [], set()
+    for video in data["videos"]:
+        name = video.get("id")
+        if name in seen:
+            found.append(f"{name} is in the list twice")
+        seen.add(name)
+        found += [f"{name} {problem}"
+                  for problem in video_problems(folder, video, series)]
+    return found
+
+
+def main():
+    found = problems(Path(__file__).resolve().parent)
+    for problem in found:
+        print(problem)
+    sys.exit(1 if found else 0)
+
+
+if __name__ == "__main__":
+    main()

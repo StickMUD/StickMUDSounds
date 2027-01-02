@@ -13,6 +13,21 @@ python3 -m unittest packs.test_ambience
 
 Name one or more loops, such as `forest`, to make only those. The rules for a new loop are at the top of the script.
 
+## Videos
+
+`videos/` holds the tutorial videos, a picture for each, and `videos.json`, which lists them. The [web client](https://github.com/StickMUD/StickMUDWebClient) reads the list as it is here, so a video shows up there once it is merged. The website and the game carry a copy, and get it with their next release.
+
+To add a video, or a new cut of one, run this with Python 3 and ffmpeg:
+
+```
+python3 videos/add.py --id the-way-home --series new-players \
+    --title "The Way Home" --summary "Take the gateway back." \
+    --video home.mp4 --captions home.srt --poster home.png
+python3 -m pytest videos
+```
+
+An id never changes once it is merged: links and the game use it. A new cut gets a new file name, and the old file stays until no copy of the list names it.
+
 ## Soundpacks
 
 Some clients can't download sounds, so their players install a soundpack: one zip file with every effect and the rules that play them. The packs are on the [releases page](https://github.com/StickMUD/StickMUDSounds/releases/latest).

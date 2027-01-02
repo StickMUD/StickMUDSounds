@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Adds a video to videos.json, or puts a new cut in the place of an old one.
+
+  python3 videos/add.py --id the-way-home --series new-players \\
+      --title "The Way Home" --summary "Take the gateway back." \\
+      --video home.mp4 --captions home.srt --poster home.png
+
+The captions become the transcript. A new cut gets a new file name, because
+browsers and GitHub keep the old one. The old file stays: remove it once no
+reader's copy of the list names it. This needs ffmpeg.
+"""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import check
+
+TIME = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+) -->")
+
+
+def transcript(captions: str) -> list[dict]:
+    lines = []
+    for block in re.split(r"\n\s*\n", captions.strip()):
+        rows = block.splitlines()
+        for number, row in enumerate(rows):
+            time = TIME.match(row.strip())
+            if time:
+                hours, minutes, seconds, part = time.groups()
+                at = (int(hours) * 3600 + int(minutes) * 60 +
+                      float(f"{seconds}.{part}"))
+                words = " ".join(" ".join(rows[number + 1:]).split())
+                if words:
+                    lines.append({"at": round(at, 1), "text": words})
+                break
+    return lines
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    for name in "id", "series", "title", "summary":
+        parser.add_argument(f"--{name}", required=True)
+    for name in "video", "captions", "poster":
+        parser.add_argument(f"--{name}", required=True, type=Path)
+    parser.add_argument("--folder", type=Path, help=argparse.SUPPRESS,
+                        default=Path(__file__).resolve().parent)
+    args = parser.parse_args()
+
+    path = args.folder / "videos.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not check.ID.fullmatch(args.id):
+        sys.exit(f"{args.id} is not an id: use lower-case letters and hyphens")
+    if args.series not in {series["id"] for series in data["series"]}:
+        sys.exit(f"videos.json has no series {args.series}")
+
+    cut = 1
+    while (args.folder / f"{args.id}-{cut}.mp4").exists():
+        cut += 1
+    video, poster = f"{args.id}-{cut}.mp4", f"{args.id}-{cut}.jpg"
+    shutil.copyfile(args.video, args.folder / video)
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", "-i", str(args.poster), "-vf",
+         "scale=1280:720", "-q:v", "3", str(args.folder / poster)], check=True)
+
+    entry = {
+        "id": args.id, "series": args.series, "title": args.title,
+        "summary": args.summary,
+        "seconds": round(check.seconds_of(args.folder / video)),
+        "file": video, "poster": poster,
+        "transcript": transcript(args.captions.read_text(encoding="utf-8")),
+    }
+    for place, old in enumerate(data["videos"]):
+        if old["id"] == args.id:
+            data["videos"][place] = entry
+            break
+    else:
+        data["videos"].append(entry)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                    encoding="utf-8")
+
+    found = [problem for problem in check.problems(args.folder)
+             if problem.startswith(args.id + " ")]
+    for problem in found:
+        print(problem, file=sys.stderr)
+    sys.exit(1 if found else 0)
+
+
+if __name__ == "__main__":
+    main()
