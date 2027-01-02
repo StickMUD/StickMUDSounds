@@ -4,6 +4,10 @@
 ; version doesn't have it, and there these rules do the work.
 #trigger {!!SOUND(Off*)} {#gagline all;#pc 0 stop}
 #trigger {!!SOUND(* V=* L=* U=*)} {#gagline all;#play {%1} %2}
+; The background sound of a place. It plays until the game sends another line.
+#trigger {!!AMBIENCE(Off)} {#gagline all;#pc %MP3Loop stop}
+#trigger {!!AMBIENCE(Volume V=*)} {#gagline all;#pc %MP3Loop volume %1}
+#trigger {!!AMBIENCE(Play * V=*)} {#gagline all;#pc %MP3Loop stop;#playloop {%1} %2}
 ; The game prints this line when you sign in. The answer tells it which
 ; sounds you have. If it ever fails to, type soundpack.
 #trigger {StickMUD rebooted *} {media pack found @PACK@}

@@ -1,8 +1,10 @@
 StickMUD soundpack @PACK@ for MUSHclient
 
 This pack plays StickMUD's sound effects in MUSHclient: tells and channels,
-combat, fishing, doors, footsteps and more. The game picks the sound and
-MUSHclient plays it from your own computer. There is no music in the pack.
+combat, fishing, doors, footsteps and more. Most places also have a quiet
+background sound, such as waves at the shore or drops in a cave, and some
+sound different at night. The game picks the sound and MUSHclient plays it
+from your own computer.
 
 Checked with MUSHclient 5.06.
 
@@ -48,8 +50,12 @@ Type these in the game:
 media off                   turns all sound off
 media mute combat           turns off the combat sounds
 media unmute combat         turns them on again
+media mute ambience         turns off only the background sound
 media volume comm.tell 30   makes the sound of a tell quieter
 help media                  tells you the rest
+
+
+The background sound goes on for as long as you stay.
 
 
 When a new pack comes out

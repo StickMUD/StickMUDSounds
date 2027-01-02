@@ -1,8 +1,10 @@
 StickMUD soundpack @PACK@ for VIPMud
 
 This pack plays StickMUD's sound effects in VIPMud: tells and channels,
-combat, fishing, doors, footsteps and more. The game picks the sound and
-VIPMud plays it from your own computer. There is no music in the pack.
+combat, fishing, doors, footsteps and more. Most places also have a quiet
+background sound, such as waves at the shore or drops in a cave, and some
+sound different at night. The game picks the sound and VIPMud plays it from
+your own computer.
 
 Checked with VIPMud 2.0.16 in its 30 day trial. The pack should also work in
 the free version, but we could not check that yet. Please tell us how it
@@ -46,8 +48,13 @@ Type these in the game:
 media off                   turns all sound off
 media mute combat           turns off the combat sounds
 media unmute combat         turns them on again
+media mute ambience         turns off only the background sound
 media volume comm.tell 30   makes the sound of a tell quieter
 help media                  tells you the rest
+
+
+The background sound goes on for as long as you stay. About every three
+minutes it fades out and starts over.
 
 
 When a new pack comes out
@@ -92,9 +99,9 @@ How to remove the pack
    Then close VIPMud.
 2. In the folder "VIP Mud", open "StickMUD". Delete sounds.set, and take the
    #load line out of StickMUD.set.
-3. In the folder "sounds", delete the folders combat, comm, event, fishing,
-   status, ui and world. If another game's pack uses one of them, delete only
-   StickMUD's files.
+3. In the folder "sounds", delete the folders ambience, combat, comm, event,
+   fishing, status, ui and world. If another game's pack uses one of them,
+   delete only StickMUD's files.
 
 
 About the sounds

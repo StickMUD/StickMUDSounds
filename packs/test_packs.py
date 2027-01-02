@@ -163,6 +163,11 @@ class Packs(unittest.TestCase):
         self.assertEqual(rules, [
             "#trigger {!!SOUND(Off*)} {#gagline all;#pc 0 stop}",
             "#trigger {!!SOUND(* V=* L=* U=*)} {#gagline all;#play {%1} %2}",
+            "#trigger {!!AMBIENCE(Off)} {#gagline all;#pc %MP3Loop stop}",
+            "#trigger {!!AMBIENCE(Volume V=*)} "
+            "{#gagline all;#pc %MP3Loop volume %1}",
+            "#trigger {!!AMBIENCE(Play * V=*)} "
+            "{#gagline all;#pc %MP3Loop stop;#playloop {%1} %2}",
             "#trigger {StickMUD rebooted *} {media pack found 7}",
             "#alias {soundpack} {media pack 7}"])
 
@@ -171,11 +176,17 @@ class Packs(unittest.TestCase):
         mushclient = self.mushclient["StickMUD/readme.txt"].decode()
         for readme in (vipmud, mushclient):
             for words in ("media on", "media play comm.tell", "media mute",
+                          "media mute ambience", "background sound",
                           "media volume", "media off", "free to use and share",
                           "https://github.com/StickMUD/StickMUDSounds/"
                           "releases/latest"):
                 self.assertIn(words, readme)
+            self.assertNotIn("no music", readme)
             self.assertLessEqual(max(map(len, readme.splitlines())), 78)
+        # To remove the pack, they delete each folder of sounds.
+        remove = vipmud[vipmud.index("How to remove the pack"):]
+        for folder in (*build.FOLDERS, "ambience"):
+            self.assertIn(folder, remove)
         # A player's own rules must survive the unzip step.
         self.assertLess(vipmud.index("already have your own rules"),
                         vipmud.index("Unzip"))
@@ -268,9 +279,51 @@ class MushclientPlugin(unittest.TestCase):
                 self.assertEqual(call.split("|")[4], volume)
         self.assertEqual(self.played("!!SOUND(ui/bell.mp3 V=0)"), [])
 
-    def test_off_stops_every_sound(self):
+    def test_sound_off_leaves_the_ambience(self):
+        # MUSHclient picks buffers 1 to 5 for the effects. The game sends
+        # this line at each sign-in, and 0 would stop every buffer.
         for line in ("!!SOUND(Off)", "!!SOUND(Off U=https://x.example/)"):
-            self.assertEqual(self.played(line), ["StopSound|0"])
+            self.assertEqual(self.played(line),
+                             [f"StopSound|{buffer}" for buffer in range(1, 6)])
+
+    def test_ambience_plays_in_its_own_buffer(self):
+        for name in ("forest", "forest-night"):
+            [call] = self.played(f"!!AMBIENCE(Play ambience/{name}.mp3 V=100)")
+            self.assertEqual(
+                call, f"PlaySound|10|{FOLDER}ambience\\{name}.wav|true|0|0")
+
+    def test_ambience_volume(self):
+        [call] = self.played("!!AMBIENCE(Volume V=50)")
+        name, buffer, path, loop, volume, pan = call.split("|")
+        self.assertEqual((name, buffer, path, loop, pan),
+                         ("PlaySound", "10", "", "true", "0"))
+        self.assertAlmostEqual(float(volume), -6.02, places=2)
+
+    def test_ambience_off(self):
+        self.assertEqual(self.played("!!AMBIENCE(Off)"), ["StopSound|10"])
+
+    def test_an_ambience_name_can_not_leave_the_pack(self):
+        for name in ("../../x.mp3", r"a\b.mp3", "C:/x.mp3", "/x.mp3", ""):
+            with self.subTest(name):
+                self.assertEqual(
+                    self.played(f"!!AMBIENCE(Play {name} V=50)"), [])
+
+    def test_ambience_it_can_not_read_is_hidden(self):
+        for body in ("Fade V=1", "", "Play", "Volume", "Volume V=0",
+                     "Play ambience/forest.mp3 V=0"):
+            with self.subTest(body):
+                self.assertEqual(self.played(f"!!AMBIENCE({body})"), [])
+
+    def test_ambience_that_is_not_playing_is_no_error(self):
+        # A new volume for an empty buffer fails, and nothing is wrong.
+        calls = self.line("!!AMBIENCE(Volume V=50)", result=30004)
+        self.assertEqual(len(calls), 1)
+
+    def test_a_lost_connection_stops_it(self):
+        for when in ("OnPluginDisconnect", "OnPluginClose"):
+            self.assertEqual(self.lua(
+                f"{when}()\nprint(table.concat(calls, '\\n'))"),
+                ["StopSound|10"], when)
 
     def test_a_name_can_not_leave_the_pack(self):
         for name in ("../../x.mp3", r"a\b.mp3", "C:/x.mp3", "/x.mp3",
@@ -296,7 +349,7 @@ class MushclientPlugin(unittest.TestCase):
                 ("!!SOUND(Off)!!HELP(a) !!MUSIC(Off)", "!!HELP(a) ")):
             with self.subTest(line):
                 calls = self.played(line)
-                self.assertEqual(calls[0], "StopSound|0")
+                self.assertEqual(calls[0], "StopSound|1")
                 self.assertEqual("".join(
                     call.split("|")[3] for call in calls
                     if call.startswith("ColourTell")), shown)
@@ -340,7 +393,7 @@ class MushclientPlugin(unittest.TestCase):
     def test_the_trigger(self):
         trigger = self.plugin.findall(".//trigger")[0]
         for line in ("!!SOUND(Off)", "You wait. !!SOUND(a.wav V=1)",
-                     "!!MUSIC(a.mp3)"):
+                     "!!MUSIC(a.mp3)", "!!AMBIENCE(Off)"):
             self.assertRegex(line, trigger.get("match"))
         self.assertNotRegex("Watch out!! SOUND the horn", trigger.get("match"))
         for option in ("enabled", "regexp", "keep_evaluating",
