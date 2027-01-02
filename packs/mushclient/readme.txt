@@ -54,7 +54,6 @@ media mute ambience         turns off only the background sound
 media volume comm.tell 30   makes the sound of a tell quieter
 help media                  tells you the rest
 
-
 The background sound goes on for as long as you stay.
 
 
