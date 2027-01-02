@@ -125,6 +125,14 @@ def test_add_again_takes_the_next_file_name(folder, sources):
     assert (folder / "a-clip-1.mp4").exists()
 
 
+def test_add_never_takes_the_name_of_a_deleted_cut(folder, sources):
+    (folder / "a-clip-1.mp4").rename(folder / "a-clip-2.mp4")
+    write(folder, entry(file="a-clip-2.mp4"))
+    result = add(folder, sources)
+    assert result.returncode == 0, result.stderr
+    assert listed(folder)[0]["file"] == "a-clip-3.mp4"
+
+
 def test_add_refuses_an_unknown_series(folder, sources):
     write(folder, entry())
     result = add(folder, sources, id="new-clip", series="trailers")

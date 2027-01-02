@@ -59,9 +59,11 @@ def main():
     if args.series not in {series["id"] for series in data["series"]}:
         sys.exit(f"videos.json has no series {args.series}")
 
-    cut = 1
-    while (args.folder / f"{args.id}-{cut}.mp4").exists():
-        cut += 1
+    # A deleted cut's name may still be in someone's cache.
+    names = [path.name for path in args.folder.iterdir()] + \
+        [old["file"] for old in data["videos"]]
+    cut = 1 + max((int(found[1]) for name in names if (
+        found := re.fullmatch(rf"{args.id}-(\d+)\.mp4", name))), default=0)
     video, poster = f"{args.id}-{cut}.mp4", f"{args.id}-{cut}.jpg"
     shutil.copyfile(args.video, args.folder / video)
     subprocess.run(
