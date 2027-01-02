@@ -1,0 +1,691 @@
+{
+ "version": 1,
+ "series": [
+  {
+   "id": "new-players",
+   "title": "New players"
+  }
+ ],
+ "videos": [
+  {
+   "id": "join-the-ninjas",
+   "series": "new-players",
+   "title": "Join the Ninjas",
+   "summary": "Create a character, learn what a room is, and join a guild.",
+   "seconds": 201,
+   "file": "join-the-ninjas-1.mp4",
+   "poster": "join-the-ninjas-1.jpg",
+   "transcript": [
+    {
+     "at": 2.4,
+     "text": "Hello, I'm Tamarindo."
+    },
+    {
+     "at": 3.7,
+     "text": "Let's make a new character on StickMUD, and join the ninjas."
+    },
+    {
+     "at": 8.0,
+     "text": "StickMUD is a world made of words."
+    },
+    {
+     "at": 9.8,
+     "text": "You read what's around you, and then type what you want to do."
+    },
+    {
+     "at": 14.1,
+     "text": "In the web client, choose Show me the choices."
+    },
+    {
+     "at": 18.9,
+     "text": "Type 1 to create a new character."
+    },
+    {
+     "at": 23.0,
+     "text": "You'll answer a few questions, and choose a race."
+    },
+    {
+     "at": 28.9,
+     "text": "I'm going with a human."
+    },
+    {
+     "at": 35.3,
+     "text": "Pick a name and a password, and you're in the game."
+    },
+    {
+     "at": 45.7,
+     "text": "Every place in this world is called a room."
+    },
+    {
+     "at": 48.2,
+     "text": "A room can be an office, a street, or a patch of jungle."
+    },
+    {
+     "at": 52.5,
+     "text": "To see the room you're in, type look."
+    },
+    {
+     "at": 58.9,
+     "text": "First comes the room's name, and then a description."
+    },
+    {
+     "at": 61.6,
+     "text": "We're in the registrar's office."
+    },
+    {
+     "at": 64.5,
+     "text": "Under that are the exits."
+    },
+    {
+     "at": 66.0,
+     "text": "Those are the ways out of the room, and where each one goes."
+    },
+    {
+     "at": 70.6,
+     "text": "This room has just one exit, and it's called out."
+    },
+    {
+     "at": 75.1,
+     "text": "To use an exit, type its name."
+    },
+    {
+     "at": 77.1,
+     "text": "So here, type out."
+    },
+    {
+     "at": 81.9,
+     "text": "Now we're in the Academy's pool room,"
+    },
+    {
+     "at": 83.9,
+     "text": "and this one has plenty of exits."
+    },
+    {
+     "at": 86.8,
+     "text": "The guilds train in the halls around this pool."
+    },
+    {
+     "at": 89.2,
+     "text": "A guild is your character's trade."
+    },
+    {
+     "at": 91.9,
+     "text": "It decides what you can learn,"
+    },
+    {
+     "at": 93.7,
+     "text": "from magic, to healing, to stealth."
+    },
+    {
+     "at": 96.8,
+     "text": "The ninjas are past the Hallway of Steel."
+    },
+    {
+     "at": 99.1,
+     "text": "So that's east."
+    },
+    {
+     "at": 103.6,
+     "text": "And here's their training room, to the northeast."
+    },
+    {
+     "at": 109.2,
+     "text": "This is Natsume, who trains new ninjas."
+    },
+    {
+     "at": 111.3,
+     "text": "Let's hear what he has to say."
+    },
+    {
+     "at": 115.1,
+     "text": "You can visit the other guilds first, if you like."
+    },
+    {
+     "at": 117.6,
+     "text": "When you're ready, type join."
+    },
+    {
+     "at": 121.9,
+     "text": "He gives you a small blade, called a kunai, and a shield."
+    },
+    {
+     "at": 125.1,
+     "text": "Then he shows you how to use them both."
+    },
+    {
+     "at": 136.2,
+     "text": "Now that you have a guild, you have abilities."
+    },
+    {
+     "at": 138.5,
+     "text": "An ability is something your character knows how to do."
+    },
+    {
+     "at": 142.3,
+     "text": "To see your list, type abilities."
+    },
+    {
+     "at": 148.4,
+     "text": "Some of them work on their own."
+    },
+    {
+     "at": 149.8,
+     "text": "Dodge helps you get out of the way of an attack."
+    },
+    {
+     "at": 153.1,
+     "text": "Others, you use by typing their name."
+    },
+    {
+     "at": 155.3,
+     "text": "One of those is kick."
+    },
+    {
+     "at": 157.8,
+     "text": "To read about an ability, type help, and then its name."
+    },
+    {
+     "at": 165.3,
+     "text": "Kick is a strong attack, for when you're in a fight."
+    },
+    {
+     "at": 168.1,
+     "text": "It costs seven fatigue points."
+    },
+    {
+     "at": 170.8,
+     "text": "Your fatigue is the green bar, down here."
+    },
+    {
+     "at": 173.2,
+     "text": "It fills back up over time."
+    },
+    {
+     "at": 176.9,
+     "text": "The more you use kick, the better you get at it."
+    },
+    {
+     "at": 179.7,
+     "text": "To see your progress, type skills."
+    },
+    {
+     "at": 186.3,
+     "text": "Everything starts at zero, and grows as you practice."
+    },
+    {
+     "at": 192.0,
+     "text": "That's it. You're a ninja."
+    },
+    {
+     "at": 193.6,
+     "text": "Next time, we dive into the pool."
+    }
+   ]
+  },
+  {
+   "id": "into-the-jungle",
+   "series": "new-players",
+   "title": "Into the Jungle",
+   "summary": "Dive into the pool, climb out of the quicksand, and win your first fight.",
+   "seconds": 171,
+   "file": "into-the-jungle-1.mp4",
+   "poster": "into-the-jungle-1.jpg",
+   "transcript": [
+    {
+     "at": 2.4,
+     "text": "Welcome back. I'm Tamarindo,"
+    },
+    {
+     "at": 4.3,
+     "text": "and today our new ninja leaves the Academy."
+    },
+    {
+     "at": 8.1,
+     "text": "Here's the pool room again, with its list of exits."
+    },
+    {
+     "at": 10.8,
+     "text": "But there's one more way out, and it isn't on the list."
+    },
+    {
+     "at": 14.8,
+     "text": "The pool hides a passage to the Forgotten Academy."
+    },
+    {
+     "at": 17.7,
+     "text": "It's a small area, where new players can practice."
+    },
+    {
+     "at": 21.6,
+     "text": "In some rooms, you get around by doing something."
+    },
+    {
+     "at": 24.3,
+     "text": "Here, type dive into pool."
+    },
+    {
+     "at": 30.1,
+     "text": "You come up in quicksand. Don't panic."
+    },
+    {
+     "at": 33.2,
+     "text": "When you're stuck, read the description again."
+    },
+    {
+     "at": 35.7,
+     "text": "It often tells you what to try."
+    },
+    {
+     "at": 38.4,
+     "text": "There's a vine, just within reach."
+    },
+    {
+     "at": 40.6,
+     "text": "So, type climb vine."
+    },
+    {
+     "at": 46.2,
+     "text": "Now you're up in the trees."
+    },
+    {
+     "at": 47.8,
+     "text": "The only exit is down, and a snake is blocking the way."
+    },
+    {
+     "at": 51.9,
+     "text": "Anyone in the room with you is listed under the exits."
+    },
+    {
+     "at": 55.9,
+     "text": "To start a fight, type kill, and then the name."
+    },
+    {
+     "at": 58.7,
+     "text": "So here, it's kill snake."
+    },
+    {
+     "at": 63.5,
+     "text": "You don't have to type every swing."
+    },
+    {
+     "at": 65.3,
+     "text": "Your character keeps fighting without you."
+    },
+    {
+     "at": 68.2,
+     "text": "But an ability can really help. Remember kick?"
+    },
+    {
+     "at": 71.0,
+     "text": "Type kick."
+    },
+    {
+     "at": 75.3,
+     "text": "It doesn't always hit, so try it again."
+    },
+    {
+     "at": 77.6,
+     "text": "Each kick uses up some fatigue."
+    },
+    {
+     "at": 82.6,
+     "text": "There, that one landed."
+    },
+    {
+     "at": 84.0,
+     "text": "The number shows how much damage it did."
+    },
+    {
+     "at": 89.1,
+     "text": "The snake is dead, and you gain experience."
+    },
+    {
+     "at": 91.4,
+     "text": "You need experience to go up in level."
+    },
+    {
+     "at": 94.5,
+     "text": "It also left a pair of gloves behind."
+    },
+    {
+     "at": 96.6,
+     "text": "To pick something up, type get, and then its name."
+    },
+    {
+     "at": 102.7,
+     "text": "You put the gloves right on."
+    },
+    {
+     "at": 104.1,
+     "text": "They'll help protect you."
+    },
+    {
+     "at": 106.4,
+     "text": "And now the way is clear. So, type down."
+    },
+    {
+     "at": 112.7,
+     "text": "Look at that. There's a stick, in the mud."
+    },
+    {
+     "at": 115.2,
+     "text": "Type get stick."
+    },
+    {
+     "at": 120.0,
+     "text": "You hold it as soon as you pick it up."
+    },
+    {
+     "at": 122.1,
+     "text": "If you ever put it away, type hold stick."
+    },
+    {
+     "at": 125.6,
+     "text": "So, why carry a stick?"
+    },
+    {
+     "at": 127.0,
+     "text": "Because some rooms are too dark for you to see what's there."
+    },
+    {
+     "at": 132.0,
+     "text": "This stick adapts to your race."
+    },
+    {
+     "at": 134.0,
+     "text": "Humans need light, so for me, it glows."
+    },
+    {
+     "at": 137.5,
+     "text": "A troll sees best in the dark, so for a troll, it gives off darkness instead."
+    },
+    {
+     "at": 141.6,
+     "text": "And a dwarf doesn't need it at all."
+    },
+    {
+     "at": 144.6,
+     "text": "Let me show you, in a dark place, in another part of the world."
+    },
+    {
+     "at": 148.5,
+     "text": "I type look, and I can't see a thing."
+    },
+    {
+     "at": 152.8,
+     "text": "Now I hold stick, and look again."
+    },
+    {
+     "at": 156.9,
+     "text": "There's the room, and there's the way out."
+    },
+    {
+     "at": 160.5,
+     "text": "So whatever race you choose, keep it with you."
+    },
+    {
+     "at": 163.0,
+     "text": "Next time, we cross the stream, and meet a hermit."
+    }
+   ]
+  },
+  {
+   "id": "the-hermits-artifact",
+   "series": "new-players",
+   "title": "The Hermit's Artifact",
+   "summary": "Cross the stream, meet the hermit, and finish your first quest.",
+   "seconds": 183,
+   "file": "the-hermits-artifact-1.mp4",
+   "poster": "the-hermits-artifact-1.jpg",
+   "transcript": [
+    {
+     "at": 2.4,
+     "text": "Hi, it's Tamarindo. Today, we finish your first quest."
+    },
+    {
+     "at": 6.7,
+     "text": "A quest is a task, with a reward at the end."
+    },
+    {
+     "at": 9.6,
+     "text": "You earn experience, and quest points, and you need both to go up in level."
+    },
+    {
+     "at": 15.7,
+     "text": "From the jungle path, go north, and then north again."
+    },
+    {
+     "at": 24.0,
+     "text": "Here's a stream, and no exit across it."
+    },
+    {
+     "at": 26.3,
+     "text": "But look at what's here. A series of stepping stones."
+    },
+    {
+     "at": 30.4,
+     "text": "So, type skip across stones."
+    },
+    {
+     "at": 37.8,
+     "text": "Now it's a short walk, through the old gardens."
+    },
+    {
+     "at": 40.4,
+     "text": "Go west, south, and west."
+    },
+    {
+     "at": 49.3,
+     "text": "These are the old training grounds."
+    },
+    {
+     "at": 51.0,
+     "text": "There's gear lying around for new players, like this backpack."
+    },
+    {
+     "at": 57.1,
+     "text": "Take what you like. Then go north, and north again."
+    },
+    {
+     "at": 65.4,
+     "text": "Here's a drum. Type get drum."
+    },
+    {
+     "at": 67.1,
+     "text": "You'll need it soon."
+    },
+    {
+     "at": 71.0,
+     "text": "Go north, then east, and you'll meet an old hermit."
+    },
+    {
+     "at": 79.0,
+     "text": "Some of the people you meet have a quest for you."
+    },
+    {
+     "at": 81.5,
+     "text": "To find out, ask them about it."
+    },
+    {
+     "at": 84.0,
+     "text": "Type ask hermit about quest."
+    },
+    {
+     "at": 95.9,
+     "text": "He wants an artifact, from the top of the castle ruins."
+    },
+    {
+     "at": 99.0,
+     "text": "And he gives us a hint. Play a drum for the ghost."
+    },
+    {
+     "at": 102.9,
+     "text": "To get there, go east twice, and then south."
+    },
+    {
+     "at": 112.9,
+     "text": "This is the ghost."
+    },
+    {
+     "at": 114.0,
+     "text": "And for now, the only exit is back the way we came."
+    },
+    {
+     "at": 118.1,
+     "text": "So, let's give it some music. Type play drum."
+    },
+    {
+     "at": 131.0,
+     "text": "The music opens a hidden stairway."
+    },
+    {
+     "at": 132.8,
+     "text": "That's a new exit, so type up."
+    },
+    {
+     "at": 137.0,
+     "text": "There are rats up here, and cracks in the old stone."
+    },
+    {
+     "at": 140.1,
+     "text": "That's a good place to hide something. Type search cracks."
+    },
+    {
+     "at": 148.5,
+     "text": "There it is. Now let's get out of here,"
+    },
+    {
+     "at": 150.3,
+     "text": "before the rats get any ideas."
+    },
+    {
+     "at": 152.2,
+     "text": "Go down, north, and then west twice."
+    },
+    {
+     "at": 164.5,
+     "text": "And now, the last step."
+    },
+    {
+     "at": 166.1,
+     "text": "Type give artifact to hermit."
+    },
+    {
+     "at": 172.3,
+     "text": "That's your first quest done, and 500 experience."
+    },
+    {
+     "at": 175.6,
+     "text": "Next time, he shows us the way home."
+    }
+   ]
+  },
+  {
+   "id": "the-way-home",
+   "series": "new-players",
+   "title": "The Way Home",
+   "summary": "Take the gateway back to the Academy, and check your score.",
+   "seconds": 107,
+   "file": "the-way-home-1.mp4",
+   "poster": "the-way-home-1.jpg",
+   "transcript": [
+    {
+     "at": 2.4,
+     "text": "Tamarindo here. The quest is done,"
+    },
+    {
+     "at": 4.0,
+     "text": "so let's get you back to the Academy."
+    },
+    {
+     "at": 6.6,
+     "text": "The hermit told us the way."
+    },
+    {
+     "at": 8.2,
+     "text": "Go north through the jungle, past a guardian, to a gateway."
+    },
+    {
+     "at": 12.7,
+     "text": "From here, go east twice, then north, and down."
+    },
+    {
+     "at": 25.7,
+     "text": "There's a gorilla here. You don't have to fight everyone you meet."
+    },
+    {
+     "at": 28.5,
+     "text": "Leave him alone, and he'll leave you alone."
+    },
+    {
+     "at": 31.4,
+     "text": "If you want to know how tough someone is,"
+    },
+    {
+     "at": 33.4,
+     "text": "type consider, and then the name."
+    },
+    {
+     "at": 40.2,
+     "text": "Now go east, and east again."
+    },
+    {
+     "at": 47.5,
+     "text": "This guardian is blocking the way north."
+    },
+    {
+     "at": 49.4,
+     "text": "But you helped the hermit, so it lets you pass."
+    },
+    {
+     "at": 55.5,
+     "text": "Keep going, through the forest."
+    },
+    {
+     "at": 57.3,
+     "text": "Go east, then north, and north again."
+    },
+    {
+     "at": 67.1,
+     "text": "This tunnel is only dim. Other places are much darker,"
+    },
+    {
+     "at": 69.8,
+     "text": "so keep that stick with you."
+    },
+    {
+     "at": 72.3,
+     "text": "Go north once more, and here's the gateway."
+    },
+    {
+     "at": 78.2,
+     "text": "It isn't on the list of exits,"
+    },
+    {
+     "at": 79.8,
+     "text": "but the description tells you what to do. Type enter gateway."
+    },
+    {
+     "at": 88.7,
+     "text": "You're back at the pool, where it all started."
+    },
+    {
+     "at": 91.9,
+     "text": "To see how you're doing, type score."
+    },
+    {
+     "at": 93.9,
+     "text": "There's your experience, your quest points, and your guild."
+    },
+    {
+     "at": 99.2,
+     "text": "From here, the whole world is open."
+    },
+    {
+     "at": 101.2,
+     "text": "I'll see you in the game."
+    }
+   ]
+  }
+ ]
+}
