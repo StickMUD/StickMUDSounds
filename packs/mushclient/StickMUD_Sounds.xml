@@ -6,14 +6,14 @@
    author="StickMUD"
    id="5f1c0a7b2d9e4c63a8b1e0d7"
    language="Lua"
-   purpose="Plays StickMUD's sound effects"
+   purpose="Plays StickMUD's sounds"
    date_written="2026-12-31"
    requires="4.98"
    version="@PACK@.0"
    >
 <description trim="y">
-Plays StickMUD's sound effects from the sounds folder beside this plugin.
-The game says which sound to play, on a line such as !!SOUND(comm/tell.mp3).
+Plays StickMUD's sounds from the sounds folder beside this plugin. The game
+says which sound to play, on a line such as !!SOUND(comm/tell.mp3).
 This plugin hides that line. To change what you hear, type "help media" in
 the game.
 </description>
@@ -23,7 +23,7 @@ the game.
   <trigger
    enabled="y"
    keep_evaluating="y"
-   match="!!(SOUND|MUSIC)\([^()]*\)"
+   match="!!(SOUND|MUSIC|AMBIENCE)\([^()]*\)"
    omit_from_log="y"
    omit_from_output="y"
    regexp="y"
@@ -46,6 +46,9 @@ the game.
 <![CDATA[
 local TELOPT_MSP = 90
 local TAG = "!!(%u+)%(([^()]*)%)"
+local KINDS = {SOUND = true, MUSIC = true, AMBIENCE = true}
+-- MUSHclient has ten buffers, and picks one of the first five for an effect.
+local EFFECTS, AMBIENCE = 5, 10
 local told_of_error = false
 
 -- The game offers MSP, the MUD Sound Protocol. Accepting it is how the game
@@ -58,7 +61,7 @@ end
 -- of the sounds folder. The pack has WAV files, the only kind MUSHclient
 -- plays.
 function sound_path(name)
-  local file = name:match("^([%w_/]+)%.%w+$")
+  local file = name:match("^([%w_/%-]+)%.%w+$")
   if not file or file:sub(1, 1) == "/" then
     return nil
   end
@@ -71,14 +74,23 @@ function decibels(volume)
   return 20 * math.log10(math.min(volume, 100) / 100)
 end
 
--- The next sound or music tag in a line: where it starts and ends, its kind
+-- The next sound tag in a line: where it starts and ends, its kind
 -- and what its brackets hold. Another word in the same form is the game's text.
 local function find_tag(line, at)
   local first, last, kind, body = line:find(TAG, at)
-  while first and kind ~= "SOUND" and kind ~= "MUSIC" do
+  while first and not KINDS[kind] do
     first, last, kind, body = line:find(TAG, last + 1)
   end
   return first, last, kind, body
+end
+
+local function play_file(buffer, path, loop, volume)
+  local code = PlaySound(buffer, path, loop, decibels(volume), 0)
+  if code ~= error_code.eOK and code ~= error_code.eFileNotFound and
+     not told_of_error then
+    told_of_error = true
+    Note("StickMUD sounds: MUSHclient can't play " .. path)
+  end
 end
 
 local function play(body)
@@ -87,15 +99,42 @@ local function play(body)
   local path = sound_path(name)
 
   if name:lower() == "off" then
-    StopSound(0)
-  elseif path and volume > 0 then
-    local code = PlaySound(0, path, false, decibels(volume), 0)
-    if code ~= error_code.eOK and code ~= error_code.eFileNotFound and
-       not told_of_error then
-      told_of_error = true
-      Note("StickMUD sounds: MUSHclient can't play " .. path)
+    for buffer = 1, EFFECTS do
+      StopSound(buffer)
     end
+  elseif path and volume > 0 then
+    play_file(0, path, false, volume)
   end
+end
+
+-- The background sound of a place: "Play ambience/cave.mp3 V=25",
+-- "Volume V=40" or "Off". It repeats until the game sends the next one.
+local function ambience(body)
+  local volume = tonumber(body:match("%sV=(%d+)") or 0)
+  local path = sound_path(body:match("^Play%s+(%S+)") or "")
+
+  if body == "Off" then
+    StopSound(AMBIENCE)
+  elseif path and volume > 0 then
+    -- If the file is missing, the last place's sound would play on
+    StopSound(AMBIENCE)
+    play_file(AMBIENCE, path, true, volume)
+  elseif body:match("^Volume%s") and volume > 0 then
+    -- No file means a new volume for what plays
+    PlaySound(AMBIENCE, "", true, decibels(volume), 0)
+  end
+end
+
+function OnPluginDisconnect()
+  StopSound(AMBIENCE)
+end
+
+function OnPluginDisable()
+  StopSound(AMBIENCE)
+end
+
+function OnPluginClose()
+  StopSound(AMBIENCE)
 end
 
 -- Shows the given parts of a hidden line, in their own colors.
@@ -136,6 +175,8 @@ function on_tag(name, line, wildcards, styles)
     if not first then break end
     if kind == "SOUND" then
       play(body)
+    elseif kind == "AMBIENCE" then
+      ambience(body)
     end
     at = last + 1
   end

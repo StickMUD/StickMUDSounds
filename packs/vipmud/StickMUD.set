@@ -1,4 +1,6 @@
 ; StickMUD: rules for every character. You can add your own below the last
 ; line. Keep this file when you update the soundpack.
+; The next line stops the background sound when the connection ends.
+#alias {OnDisconnect} {#pc %MP3Loop stop}
 ; The next line loads the soundpack.
 #load StickMUD\sounds.set

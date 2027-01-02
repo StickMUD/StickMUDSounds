@@ -1,8 +1,10 @@
 StickMUD soundpack @PACK@ for VIPMud
 
 This pack plays StickMUD's sound effects in VIPMud: tells and channels,
-combat, fishing, doors, footsteps and more. The game picks the sound and
-VIPMud plays it from your own computer. There is no music in the pack.
+combat, fishing, doors, footsteps and more. Most places also have a quiet
+background sound, such as waves at the shore or drops in a cave, and some
+sound different at night. The game picks the sound and VIPMud plays it from
+your own computer.
 
 Checked with VIPMud 2.0.16 in its 30 day trial. The pack should also work in
 the free version, but we could not check that yet. Please tell us how it
@@ -13,9 +15,16 @@ Before you install
 
 Do you already have your own rules for StickMUD, in the file StickMUD.set?
 Then keep your file. When you unzip the pack and Windows asks to replace
-StickMUD.set, say no. Add this line to your file instead:
+StickMUD.set, say no. Add these two lines to your file instead:
 
 #load StickMUD\sounds.set
+#alias {OnDisconnect} {#pc %MP3Loop stop}
+
+The first line loads the pack. The second stops the background sound when the
+connection ends. Without it, the sound plays on until you sign in again or
+close VIPMud. If you already have an OnDisconnect alias, don't add the second
+line. Put a semicolon and #pc %MP3Loop stop at the end of your alias's
+commands.
 
 
 How to install
@@ -46,8 +55,12 @@ Type these in the game:
 media off                   turns all sound off
 media mute combat           turns off the combat sounds
 media unmute combat         turns them on again
+media mute ambience         turns off only the background sound
 media volume comm.tell 30   makes the sound of a tell quieter
 help media                  tells you the rest
+
+The background sound goes on for as long as you stay. About every three
+minutes it fades out and starts over.
 
 
 When a new pack comes out
@@ -56,13 +69,21 @@ The game tells you when there is a new pack. Get it at:
 
 https://github.com/StickMUD/StickMUDSounds/releases/latest
 
-1. Unzip it into a new folder, not into the "VIP Mud" folder.
-2. Copy its folder "sounds" into the "VIP Mud" folder, and let it replace
+1. Close VIPMud.
+2. Unzip the new pack into a new folder, not into the "VIP Mud" folder.
+3. Copy its folder "sounds" into the "VIP Mud" folder, and let it replace
    the files there.
-3. Copy only the file sounds.set from its folder "StickMUD" into the folder
+4. Copy only the file sounds.set from its folder "StickMUD" into the folder
    "StickMUD" in "VIP Mud", and let it replace the old one. Keep your own
    StickMUD.set, because your rules may be in it.
-4. Connect. The game says that it found the new pack.
+5. Look for the word OnDisconnect in your StickMUD.set. Soundpack 1 didn't
+   have it. If it isn't there, add this line:
+
+#alias {OnDisconnect} {#pc %MP3Loop stop}
+
+   It stops the background sound when the connection ends. If your own alias
+   is there, "Before you install" above says what to add to it.
+6. Start VIPMud and connect. The game says that it found the new pack.
 
 
 If something is wrong
@@ -92,9 +113,9 @@ How to remove the pack
    Then close VIPMud.
 2. In the folder "VIP Mud", open "StickMUD". Delete sounds.set, and take the
    #load line out of StickMUD.set.
-3. In the folder "sounds", delete the folders combat, comm, event, fishing,
-   status, ui and world. If another game's pack uses one of them, delete only
-   StickMUD's files.
+3. In the folder "sounds", delete the folders ambience, combat, comm, event,
+   fishing, status, ui and world. If another game's pack uses one of them,
+   delete only StickMUD's files.
 
 
 About the sounds
