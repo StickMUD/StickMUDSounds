@@ -57,6 +57,18 @@ The background sound goes on for as long as you stay. About every three
 minutes it fades out and starts over.
 
 
+The background sound and a lost connection
+
+When the connection ends, this line stops the background sound:
+
+#alias {OnDisconnect} {#pc %MP3Loop stop}
+
+A new StickMUD.set from this pack has it. If you keep your own StickMUD.set,
+add the line to it. If you already have an OnDisconnect alias, keep it, and
+put a semicolon and #pc %MP3Loop stop at the end of its commands. Without the
+line, the sound plays on until you sign in again or close VIPMud.
+
+
 When a new pack comes out
 
 The game tells you when there is a new pack. Get it at:
@@ -69,7 +81,9 @@ https://github.com/StickMUD/StickMUDSounds/releases/latest
 3. Copy only the file sounds.set from its folder "StickMUD" into the folder
    "StickMUD" in "VIP Mud", and let it replace the old one. Keep your own
    StickMUD.set, because your rules may be in it.
-4. Connect. The game says that it found the new pack.
+4. Does your StickMUD.set come from soundpack 1? Then add the line for a lost
+   connection to it, as told above.
+5. Connect. The game says that it found the new pack.
 
 
 If something is wrong

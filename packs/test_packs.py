@@ -171,6 +171,19 @@ class Packs(unittest.TestCase):
             "#trigger {StickMUD rebooted *} {media pack found 7}",
             "#alias {soundpack} {media pack 7}"])
 
+    def test_vipmud_stops_the_loop_when_the_connection_ends(self):
+        # A second OnDisconnect replaces the first. So it is in the file that
+        # a player with rules of their own keeps, and not in sounds.set.
+        rule = "#alias {OnDisconnect} {#pc %MP3Loop stop}"
+        self.assertIn(rule.encode(), self.vipmud["StickMUD/StickMUD.set"])
+        self.assertNotIn(b"OnDisconnect", self.vipmud["StickMUD/sounds.set"])
+        # They are told of it where they add the #load line and at an update.
+        readme = self.vipmud["StickMUD soundpack readme.txt"].decode()
+        self.assertEqual(readme.count(rule), 1)
+        update = readme[readme.index("When a new pack comes out"):
+                        readme.index("If something is wrong")]
+        self.assertIn("lost connection", " ".join(update.split()))
+
     def test_the_readme_files_say_the_steps(self):
         vipmud = self.vipmud["StickMUD soundpack readme.txt"].decode()
         mushclient = self.mushclient["StickMUD/readme.txt"].decode()
